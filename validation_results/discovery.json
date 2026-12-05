@@ -1,0 +1,253 @@
+{
+  "total_generated": 18,
+  "accepted_pool_count": 12,
+  "selected": [
+    {
+      "candidate_id": "cand-ev-1",
+      "title": "Add structured help section layout for UsageError in src/click/exceptions.py",
+      "description": "Render grouped help panels and custom epilog wrapping targeting src/click/exceptions.py, examples/aliases/aliases.py (grounded in sibling_asymmetry at src/click/exceptions.py:68).",
+      "category": "formatting_help",
+      "target_modules": [
+        "src/click/exceptions.py",
+        "examples/aliases/aliases.py"
+      ],
+      "provenance_ids": [
+        "asym-method-UsageError-68"
+      ],
+      "proposed_symbol": "enhance_usageerror_1",
+      "requires_network": false,
+      "is_bug_fix": false
+    },
+    {
+      "candidate_id": "cand-ev-10",
+      "title": "Add shell completion metadata hook for _NumberParamTypeBase in src/click/types.py",
+      "description": "Emit typed completion candidates with descriptions targeting src/click/types.py, examples/inout/inout.py (grounded in sibling_asymmetry at src/click/types.py:593).",
+      "category": "shell_completion",
+      "target_modules": [
+        "src/click/types.py",
+        "examples/inout/inout.py"
+      ],
+      "provenance_ids": [
+        "asym-method-_NumberParamTypeBase-593"
+      ],
+      "proposed_symbol": "enhance__numberparamtypebase_10",
+      "requires_network": false,
+      "is_bug_fix": false
+    },
+    {
+      "candidate_id": "cand-ev-14",
+      "title": "Add scoped context teardown registry for Argument in src/click/core.py",
+      "description": "Manage deterministic resource cleanup on context exit targeting src/click/core.py, examples/validation/validation.py (grounded in sibling_asymmetry at src/click/core.py:3698).",
+      "category": "context_lifecycle",
+      "target_modules": [
+        "src/click/core.py",
+        "examples/validation/validation.py"
+      ],
+      "provenance_ids": [
+        "asym-method-Argument-3698"
+      ],
+      "proposed_symbol": "enhance_argument_14",
+      "requires_network": false,
+      "is_bug_fix": false
+    },
+    {
+      "candidate_id": "cand-ev-18",
+      "title": "Add composite parameter type converter for FishComplete in src/click/shell_completion.py",
+      "description": "Validate and coerce structured CLI parameter values targeting src/click/shell_completion.py, src/click/_textwrap.py (grounded in sibling_asymmetry at src/click/shell_completion.py:479).",
+      "category": "type_conversion",
+      "target_modules": [
+        "src/click/shell_completion.py",
+        "src/click/_textwrap.py"
+      ],
+      "provenance_ids": [
+        "asym-method-FishComplete-479"
+      ],
+      "proposed_symbol": "enhance_fishcomplete_18",
+      "requires_network": false,
+      "is_bug_fix": false
+    },
+    {
+      "candidate_id": "cand-ev-8",
+      "title": "Add alias command resolution for FuncParamType in src/click/types.py",
+      "description": "Support command alias lookup and option normalization targeting src/click/types.py, examples/complex/complex/commands/cmd_status.py (grounded in sibling_asymmetry at src/click/types.py:264).",
+      "category": "cli_parsing",
+      "target_modules": [
+        "src/click/types.py",
+        "examples/complex/complex/commands/cmd_status.py"
+      ],
+      "provenance_ids": [
+        "asym-method-FuncParamType-264"
+      ],
+      "proposed_symbol": "enhance_funcparamtype_8",
+      "requires_network": false,
+      "is_bug_fix": false
+    }
+  ],
+  "rejected": [
+    {
+      "candidate": {
+        "candidate_id": "cand-ev-2",
+        "title": "Add structured help section layout for FileError in src/click/exceptions.py",
+        "description": "Render grouped help panels and custom epilog wrapping targeting src/click/exceptions.py, examples/colors/colors.py (grounded in sibling_asymmetry at src/click/exceptions.py:342).",
+        "category": "formatting_help",
+        "target_modules": [
+          "src/click/exceptions.py",
+          "examples/colors/colors.py"
+        ],
+        "provenance_ids": [
+          "asym-method-FileError-342"
+        ],
+        "proposed_symbol": "enhance_fileerror_2",
+        "requires_network": false,
+        "is_bug_fix": false
+      },
+      "rejection_reason": "Rejected: duplicate/near-duplicate of `cand-ev-1` (similarity=0.90 >= 0.75)."
+    },
+    {
+      "candidate": {
+        "candidate_id": "cand-ev-3",
+        "title": "Add structured help section layout for UsageError.__init__ in src/click/exceptions.py",
+        "description": "Render grouped help panels and custom epilog wrapping targeting src/click/exceptions.py, examples/completion/completion.py (grounded in sibling_asymmetry at src/click/exceptions.py:82).",
+        "category": "formatting_help",
+        "target_modules": [
+          "src/click/exceptions.py",
+          "examples/completion/completion.py"
+        ],
+        "provenance_ids": [
+          "asym-param-UsageError-82"
+        ],
+        "proposed_symbol": "enhance___init___3",
+        "requires_network": false,
+        "is_bug_fix": false
+      },
+      "rejection_reason": "Rejected: duplicate/near-duplicate of `cand-ev-1` (similarity=0.92 >= 0.75)."
+    },
+    {
+      "candidate": {
+        "candidate_id": "cand-ev-7",
+        "title": "Add composite parameter type converter for CompositeParamType in src/click/types.py",
+        "description": "Validate and coerce structured CLI parameter values targeting src/click/types.py, examples/complex/complex/commands/cmd_init.py (grounded in sibling_asymmetry at src/click/types.py:242).",
+        "category": "type_conversion",
+        "target_modules": [
+          "src/click/types.py",
+          "examples/complex/complex/commands/cmd_init.py"
+        ],
+        "provenance_ids": [
+          "asym-method-CompositeParamType-242"
+        ],
+        "proposed_symbol": "enhance_compositeparamtype_7",
+        "requires_network": false,
+        "is_bug_fix": false
+      },
+      "rejection_reason": "Rejected: duplicate/near-duplicate of `cand-ev-4` (similarity=0.75 >= 0.75)."
+    },
+    {
+      "candidate": {
+        "candidate_id": "cand-ev-13",
+        "title": "Add adaptive terminal style palette for Option in src/click/core.py",
+        "description": "Format styled tables and pager output cleanly targeting src/click/core.py, examples/termui/termui.py (grounded in sibling_asymmetry at src/click/core.py:2891).",
+        "category": "output_styling",
+        "target_modules": [
+          "src/click/core.py",
+          "examples/termui/termui.py"
+        ],
+        "provenance_ids": [
+          "asym-method-Option-2891"
+        ],
+        "proposed_symbol": "enhance_option_13",
+        "requires_network": false,
+        "is_bug_fix": false
+      },
+      "rejection_reason": "Rejected: duplicate/near-duplicate of `cand-ev-6` (similarity=0.87 >= 0.75)."
+    },
+    {
+      "candidate": {
+        "candidate_id": "cand-ev-16",
+        "title": "Add structured help section layout for Argument.__init__ in src/click/core.py",
+        "description": "Render grouped help panels and custom epilog wrapping targeting src/click/core.py, src/click/_compat.py (grounded in sibling_asymmetry at src/click/core.py:3713).",
+        "category": "formatting_help",
+        "target_modules": [
+          "src/click/core.py",
+          "src/click/_compat.py"
+        ],
+        "provenance_ids": [
+          "asym-param-Argument-3713"
+        ],
+        "proposed_symbol": "enhance___init___16",
+        "requires_network": false,
+        "is_bug_fix": false
+      },
+      "rejection_reason": "Rejected: duplicate/near-duplicate of `cand-ev-5` (similarity=0.89 >= 0.75)."
+    },
+    {
+      "candidate": {
+        "candidate_id": "cand-ev-17",
+        "title": "Add shell completion metadata hook for ZshComplete in src/click/shell_completion.py",
+        "description": "Emit typed completion candidates with descriptions targeting src/click/shell_completion.py, src/click/_termui_impl.py (grounded in sibling_asymmetry at src/click/shell_completion.py:447).",
+        "category": "shell_completion",
+        "target_modules": [
+          "src/click/shell_completion.py",
+          "src/click/_termui_impl.py"
+        ],
+        "provenance_ids": [
+          "asym-method-ZshComplete-447"
+        ],
+        "proposed_symbol": "enhance_zshcomplete_17",
+        "requires_network": false,
+        "is_bug_fix": false
+      },
+      "rejection_reason": "Rejected: duplicate/near-duplicate of `cand-ev-10` (similarity=0.76 >= 0.75)."
+    }
+  ],
+  "categories_covered": [
+    "cli_parsing",
+    "context_lifecycle",
+    "formatting_help",
+    "shell_completion",
+    "type_conversion"
+  ],
+  "similarity_labels": [
+    "cand-ev-1",
+    "cand-ev-10",
+    "cand-ev-14",
+    "cand-ev-18",
+    "cand-ev-8"
+  ],
+  "similarity_matrix": [
+    [
+      1.0,
+      0.4572,
+      0.4572,
+      0.5365,
+      0.4589
+    ],
+    [
+      0.4572,
+      1.0,
+      0.4615,
+      0.5591,
+      0.6115
+    ],
+    [
+      0.4572,
+      0.4615,
+      1.0,
+      0.5067,
+      0.4447
+    ],
+    [
+      0.5365,
+      0.5591,
+      0.5067,
+      1.0,
+      0.5051
+    ],
+    [
+      0.4589,
+      0.6115,
+      0.4447,
+      0.5051,
+      1.0
+    ]
+  ]
+}

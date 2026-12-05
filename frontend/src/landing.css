@@ -1,0 +1,317 @@
+.lp {
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+}
+.lp-fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.lp > :not(.lp-fx) {
+  position: relative;
+  z-index: 1;
+}
+.lp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px clamp(20px, 5vw, 64px);
+  border-bottom: 1px solid var(--line);
+  background: rgba(7, 8, 10, 0.88);
+  backdrop-filter: blur(12px);
+}
+.lp-brand {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 15px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.lp-brand span {
+  color: var(--acc);
+}
+.lp-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.lp-links a {
+  color: var(--mut);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.16s ease;
+}
+.lp-links a:hover {
+  color: var(--fg);
+}
+.lp-links a.lp-btn,
+.lp-links a.lp-btn:hover {
+  color: var(--bg);
+}
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--acc);
+  color: var(--bg);
+  border: 0;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.lp-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+.lp-btn:active {
+  transform: translateY(0);
+}
+.lp-btn.ghost {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--line);
+}
+.lp-btn.ghost:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+.lp-sec {
+  min-height: calc(100vh - 68px);
+  padding: 64px clamp(20px, 5vw, 64px);
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+}
+.lp-hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 40px;
+  align-items: center;
+}
+.lp-eyebrow {
+  color: var(--acc);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+  margin: 0 0 14px;
+}
+.lp-h1 {
+  font-size: clamp(42px, 5.8vw, 76px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  margin: 0 0 20px;
+}
+.lp-lead {
+  color: var(--mut);
+  font-size: 17px;
+  max-width: 520px;
+  margin: 0 0 28px;
+}
+.lp-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app-frame {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.app-frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #090b0a;
+  font-size: 12px;
+  color: var(--mut);
+}
+.app-frame-body {
+  padding: 18px;
+}
+.diff-line {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+.diff-add {
+  background: rgba(200, 255, 77, 0.12);
+  color: var(--acc);
+}
+.diff-del {
+  background: rgba(255, 93, 93, 0.12);
+  color: var(--bad);
+}
+.diff-ctx {
+  color: var(--mut);
+}
+.lp-h2 {
+  font-size: clamp(28px, 3.6vw, 44px);
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.lp-sub {
+  color: var(--mut);
+  max-width: 600px;
+  margin: 0 0 36px;
+}
+.lp-pipeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+.lp-node {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.lp-node:hover {
+  transform: translateY(-2px);
+  border-color: var(--acc);
+}
+.lp-node small {
+  display: block;
+  color: var(--acc);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.lp-node b {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.lp-node span {
+  color: var(--mut);
+  font-size: 13px;
+}
+.lp-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.lp-metric {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  transition: transform 0.16s ease;
+}
+.lp-metric:hover {
+  transform: translateY(-2px);
+}
+.lp-metric small {
+  display: block;
+  color: var(--mut);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+.lp-metric strong {
+  font-size: 32px;
+  color: var(--acc);
+}
+.lp-footer {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 36px clamp(20px, 5vw, 64px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--mut);
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .lp-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .lp-links a:not(.lp-btn) {
+    display: none;
+  }
+}
+
+.lp-form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 24px;
+  max-width: 560px;
+}
+.lp-form-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 12px;
+}
+.lp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lp-field label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mut);
+}
+.lp-field input {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  width: 100%;
+}
+.lp-field input:focus {
+  outline: none;
+  border-color: var(--acc);
+}
+.lp-field input.err {
+  border-color: var(--bad);
+}
+.lp-err {
+  color: var(--bad);
+  font-size: 12px;
+}
+.lp-status-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #090b0a;
+  font-size: 13px;
+}
+@media (max-width: 640px) {
+  .lp-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

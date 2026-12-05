@@ -1,0 +1,52 @@
+{
+  "feature_id": "cand-ev-14",
+  "title": "Add scoped context teardown registry for Argument in src/click/core.py",
+  "description": "Manage deterministic resource cleanup on context exit targeting src/click/core.py, examples/validation/validation.py (grounded in sibling_asymmetry at src/click/core.py:3698).",
+  "category": "context_lifecycle",
+  "target_modules": [
+    "src/click/core.py",
+    "examples/validation/validation.py"
+  ],
+  "provenance_ids": [
+    "asym-method-Argument-3698"
+  ],
+  "requirements": [
+    {
+      "req_id": "R1",
+      "title": "Core CLI behavior",
+      "statement": "Add scoped context teardown registry for Argument in src/click/core.py: Manage deterministic resource cleanup on context exit targeting src/click/core.py, examples/validation/validation.py (grounded in sibling_asymmetry at src/click/core.py:3698). Behavior must be exposed cleanly through the Click CLI across src/click/core.py, examples/validation/validation.py.",
+      "examples": [
+        "Invoking a Click command exercising `context_lifecycle` exits with status code 0 and emits expected output."
+      ],
+      "edge_cases": [
+        "Empty or omitted optional input must fall back to documented defaults without raising an unhandled exception."
+      ],
+      "supports_property_test": false
+    },
+    {
+      "req_id": "R2",
+      "title": "Input validation and deterministic output",
+      "statement": "Inputs supplied for `Add scoped context teardown registry for Argument in src/click/core.py` must be validated deterministically; valid arbitrary non-empty strings must not crash CLI invocation, and invalid inputs must produce a non-zero exit code with an error message.",
+      "examples": [
+        "Passing valid input produces deterministic stdout with exit code 0.",
+        "Passing an invalid value produces exit code 2 and a clear usage/error message."
+      ],
+      "edge_cases": [
+        "Whitespace-only or special-character inputs must be handled safely without traceback."
+      ],
+      "supports_property_test": true
+    },
+    {
+      "req_id": "R3",
+      "title": "Backward compatibility with existing Click commands",
+      "statement": "Existing Click commands, options, and help output that do not opt into the new feature must remain unchanged.",
+      "examples": [
+        "Invoking `--help` on a standard Click command continues to exit 0 and display standard usage."
+      ],
+      "edge_cases": [
+        "Commands with no parameters or nested subcommands continue to behave identically."
+      ],
+      "supports_property_test": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+repos/
+.venv/
+venv/
+node_modules/
+frontend/dist/
+validation_results/harbor_runs/

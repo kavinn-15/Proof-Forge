@@ -1,0 +1,103 @@
+{
+  "feature_id": "cand-ev-10",
+  "total_mutants": 3,
+  "killed_mutants": 3,
+  "kill_rate": 1.0,
+  "min_kill_rate": 0.8,
+  "passed_kill_threshold": true,
+  "every_req_has_killing_test": true,
+  "strengthening_attempts": 0,
+  "oracle_check": {
+    "runs": 3,
+    "all_passed": true,
+    "identical_results": true,
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "summaries": [
+      "4 passed",
+      "4 passed",
+      "4 passed"
+    ]
+  },
+  "traceability_matrix": [
+    {
+      "req_id": "R1",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata",
+        "test_mutant_eval.py::test_cand_ev_10_r2_property"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R2",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata",
+        "test_mutant_eval.py::test_cand_ev_10_r2_property"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R3",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata"
+      ],
+      "covered": true
+    }
+  ],
+  "mutant_results": [
+    {
+      "mutant_id": "cand-ev-10-mut-1",
+      "req_id": "R1",
+      "target_module": "src/click/types.py",
+      "mutation_type": "return_none",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata",
+        "test_mutant_eval.py::test_cand_ev_10_r2_property"
+      ],
+      "output": "F.F.                                                                     [100%]\n================================== FAILURES ===================================\n________________ test_cand_ev_10_r1_number_completion_metadata ________________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_10_r1_number_completion_metadata() -> None:\n        \"\"\"Verify R1: _NumberParamTypeBase emits typed completion items with metadata.\"\"\"\n        param = click.Option([\"--port\"])\n        with click.Context(click.Command(\"srv\")) as ctx:\n            ranged = click.IntRange(1, 65535)\n            meta = ranged.get_completion_metadata()\n>           assert meta[\"type\"] == \"integer range\"\n                   ^^^^^^^^^^^^\nE           TypeError: 'NoneType' object is not subscriptable\n\ntest_mutant_eval.py:19: TypeError\n_________________________ test_cand_ev_10_r2_property _________________________\n\n    @pytest.mark.requirement(\"R2\")\n>   @settings(max_examples=20)\n                   ^^^\n\ntest_mutant_eval.py:52: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ntest_mutant_eval.py:58: in test_cand_ev_10_r2_property\n    res1 = click.INT.shell_complete(ctx, param, incomplete)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = INT, ctx = <click.core.Context object at 0x0000017791A04B90>\nparam = <Option num>, incomplete = ''\n\n    def shell_complete(\n        self, ctx: Context, param: Parameter, incomplete: str\n    ) -> list[CompletionItem]:\n        from .shell_completion import CompletionItem\n    \n        cleaned = incomplete.strip()\n        if cleaned:\n            probe = cleaned.lstrip(\"+-\")\n            if probe and not all(ch.isdigit() or ch == \".\" for ch in probe):\n                return []\n        meta = self.get_completion_metadata()\n>       min_v = meta.get(\"min\")\n                ^^^^^^^^\nE       AttributeError: 'NoneType' object has no attribute 'get'\nE       Failing test case: test_cand_ev_10_r2_property(\nE           incomplete='',\nE       )\nE       Explanation:\nE           These lines were always and only run by failing test cases:\nE               C:\\Users\\Kavin\\AppData\\Local\\Temp\\tmpf0ukip64\\work\\src\\click\\types.py:629\n\nsrc\\click\\types.py:630: AttributeError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata - T...\nFAILED test_mutant_eval.py::test_cand_ev_10_r2_property - AttributeError: 'No...\n2 failed, 2 passed in 2.84s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-10-mut-2",
+      "req_id": "R2",
+      "target_module": "examples/inout/inout.py",
+      "mutation_type": "wrong_exit_code",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata",
+        "test_mutant_eval.py::test_cand_ev_10_r2_property"
+      ],
+      "output": "F.F.                                                                     [100%]\n================================== FAILURES ===================================\n________________ test_cand_ev_10_r1_number_completion_metadata ________________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_10_r1_number_completion_metadata() -> None:\n        \"\"\"Verify R1: _NumberParamTypeBase emits typed completion items with metadata.\"\"\"\n        param = click.Option([\"--port\"])\n        with click.Context(click.Command(\"srv\")) as ctx:\n            ranged = click.IntRange(1, 65535)\n            meta = ranged.get_completion_metadata()\n>           assert meta[\"type\"] == \"integer range\"\n                   ^^^^^^^^^^^^\nE           TypeError: 'NoneType' object is not subscriptable\n\ntest_mutant_eval.py:19: TypeError\n_________________________ test_cand_ev_10_r2_property _________________________\n\n    @pytest.mark.requirement(\"R2\")\n>   @settings(max_examples=20)\n                   ^^^\n\ntest_mutant_eval.py:52: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ntest_mutant_eval.py:58: in test_cand_ev_10_r2_property\n    res1 = click.INT.shell_complete(ctx, param, incomplete)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = INT, ctx = <click.core.Context object at 0x000001E4DA2FCCD0>\nparam = <Option num>, incomplete = ''\n\n    def shell_complete(\n        self, ctx: Context, param: Parameter, incomplete: str\n    ) -> list[CompletionItem]:\n        from .shell_completion import CompletionItem\n    \n        cleaned = incomplete.strip()\n        if cleaned:\n            probe = cleaned.lstrip(\"+-\")\n            if probe and not all(ch.isdigit() or ch == \".\" for ch in probe):\n                return []\n        meta = self.get_completion_metadata()\n>       min_v = meta.get(\"min\")\n                ^^^^^^^^\nE       AttributeError: 'NoneType' object has no attribute 'get'\nE       Failing test case: test_cand_ev_10_r2_property(\nE           incomplete='',\nE       )\nE       Explanation:\nE           These lines were always and only run by failing test cases:\nE               C:\\Users\\Kavin\\AppData\\Local\\Temp\\tmp4zuld70_\\work\\src\\click\\types.py:629\n\nsrc\\click\\types.py:630: AttributeError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata - T...\nFAILED test_mutant_eval.py::test_cand_ev_10_r2_property - AttributeError: 'No...\n2 failed, 2 passed in 2.83s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-10-mut-3",
+      "req_id": "R3",
+      "target_module": "src/click/types.py",
+      "mutation_type": "drop_edge_case",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata"
+      ],
+      "output": "F...                                                                     [100%]\n================================== FAILURES ===================================\n________________ test_cand_ev_10_r1_number_completion_metadata ________________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_10_r1_number_completion_metadata() -> None:\n        \"\"\"Verify R1: _NumberParamTypeBase emits typed completion items with metadata.\"\"\"\n        param = click.Option([\"--port\"])\n        with click.Context(click.Command(\"srv\")) as ctx:\n            ranged = click.IntRange(1, 65535)\n            meta = ranged.get_completion_metadata()\n            assert meta[\"type\"] == \"integer range\"\n>           assert meta[\"min\"] == 1\n                   ^^^^^^^^^^^\nE           KeyError: 'min'\n\ntest_mutant_eval.py:20: KeyError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_10_r1_number_completion_metadata - K...\n1 failed, 3 passed in 2.68s",
+      "status": "killed"
+    }
+  ],
+  "passed": true,
+  "invalid_mutants": 0,
+  "evaluated_mutants": 3,
+  "kill_rate_formula": "killed_mutants / (total_mutants - invalid_mutants)"
+}

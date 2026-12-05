@@ -1,0 +1,101 @@
+{
+  "feature_id": "cand-ev-14",
+  "total_mutants": 3,
+  "killed_mutants": 3,
+  "kill_rate": 1.0,
+  "min_kill_rate": 0.8,
+  "passed_kill_threshold": true,
+  "every_req_has_killing_test": true,
+  "strengthening_attempts": 0,
+  "oracle_check": {
+    "runs": 3,
+    "all_passed": true,
+    "identical_results": true,
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "summaries": [
+      "4 passed",
+      "4 passed",
+      "4 passed"
+    ]
+  },
+  "traceability_matrix": [
+    {
+      "req_id": "R1",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_14_r1_argument_scoped_teardown",
+        "test_mutant_eval.py::test_cand_ev_14_r3_backward_compatibility"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R2",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_14_r2_invalid_teardown_and_missing_arg"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R3",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_14_r2_invalid_teardown_and_missing_arg"
+      ],
+      "covered": true
+    }
+  ],
+  "mutant_results": [
+    {
+      "mutant_id": "cand-ev-14-mut-1",
+      "req_id": "R1",
+      "target_module": "src/click/core.py",
+      "mutation_type": "return_none",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_14_r1_argument_scoped_teardown",
+        "test_mutant_eval.py::test_cand_ev_14_r3_backward_compatibility"
+      ],
+      "output": "F..F                                                                     [100%]\n================================== FAILURES ===================================\n_________________ test_cand_ev_14_r1_argument_scoped_teardown _________________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_14_r1_argument_scoped_teardown() -> None:\n        \"\"\"Verify R1: Argument registers on_teardown callback on Context exit.\"\"\"\n        cleaned: list[str] = []\n        runner = CliRunner()\n    \n        @click.command()\n        @click.argument(\"target\", on_teardown=lambda val: cleaned.append(val))\n        def cmd(target: str) -> None:\n            click.echo(f\"running:{target}\")\n            assert cleaned == []\n    \n        res = runner.invoke(cmd, [\"workspace\"])\n        assert res.exit_code == 0\n>       assert \"running:workspace\" in res.output\nE       AssertionError: assert 'running:workspace' in 'running:None\\n'\nE        +  where 'running:None\\n' = <Result okay>.output\n\ntest_mutant_eval.py:26: AssertionError\n__________________ test_cand_ev_14_r3_backward_compatibility __________________\n\n    @pytest.mark.requirement(\"R3\")\n    def test_cand_ev_14_r3_backward_compatibility() -> None:\n        \"\"\"Verify R3: Standard Argument without on_teardown and --help behave identically.\"\"\"\n        runner = CliRunner()\n    \n        @click.command()\n        @click.argument(\"item\")\n        def cmd(item: str) -> None:\n            click.echo(item)\n    \n>       assert runner.invoke(cmd, [\"abc\"]).output.strip() == \"abc\"\nE       AssertionError: assert '' == 'abc'\nE         \nE         - abc\n\ntest_mutant_eval.py:75: AssertionError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_14_r1_argument_scoped_teardown - Ass...\nFAILED test_mutant_eval.py::test_cand_ev_14_r3_backward_compatibility - Asser...\n2 failed, 2 passed in 2.61s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-14-mut-2",
+      "req_id": "R2",
+      "target_module": "examples/validation/validation.py",
+      "mutation_type": "wrong_exit_code",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_14_r2_invalid_teardown_and_missing_arg"
+      ],
+      "output": ".F..                                                                     [100%]\n================================== FAILURES ===================================\n_____________ test_cand_ev_14_r2_invalid_teardown_and_missing_arg _____________\n\n    @pytest.mark.requirement(\"R2\")\n    def test_cand_ev_14_r2_invalid_teardown_and_missing_arg() -> None:\n        \"\"\"Verify R2: Non-callable on_teardown raises TypeError and missing required arg exits 2.\"\"\"\n>       with pytest.raises(TypeError, match=\"on_teardown\"):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TypeError\n\ntest_mutant_eval.py:33: Failed\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_14_r2_invalid_teardown_and_missing_arg\n1 failed, 3 passed in 2.65s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-14-mut-3",
+      "req_id": "R3",
+      "target_module": "src/click/core.py",
+      "mutation_type": "drop_edge_case",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_14_r2_invalid_teardown_and_missing_arg"
+      ],
+      "output": ".F..                                                                     [100%]\n================================== FAILURES ===================================\n_____________ test_cand_ev_14_r2_invalid_teardown_and_missing_arg _____________\n\n    @pytest.mark.requirement(\"R2\")\n    def test_cand_ev_14_r2_invalid_teardown_and_missing_arg() -> None:\n        \"\"\"Verify R2: Non-callable on_teardown raises TypeError and missing required arg exits 2.\"\"\"\n>       with pytest.raises(TypeError, match=\"on_teardown\"):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TypeError\n\ntest_mutant_eval.py:33: Failed\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_14_r2_invalid_teardown_and_missing_arg\n1 failed, 3 passed in 2.70s",
+      "status": "killed"
+    }
+  ],
+  "passed": true,
+  "invalid_mutants": 0,
+  "evaluated_mutants": 3,
+  "kill_rate_formula": "killed_mutants / (total_mutants - invalid_mutants)"
+}

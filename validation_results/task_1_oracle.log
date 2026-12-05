@@ -1,0 +1,22 @@
+1/1 Mean: 1.000 ---------------------------------------- 0:00:14 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 14s
+Results written to 
+validation_results\harbor_runs\task_1_oracle\2026-12-05__16-01-07\result.json
+Inspect results by running `harbor view 
+validation_results\harbor_runs\task_1_oracle`
+Share results by running `harbor upload 
+validation_results\harbor_runs\task_1_oracle\2026-12-05__16-01-07`

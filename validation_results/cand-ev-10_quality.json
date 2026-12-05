@@ -1,0 +1,22 @@
+{
+  "feature_id": "cand-ev-10",
+  "passed": true,
+  "alignment_passed": true,
+  "leakage_passed": true,
+  "spec_requirements": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "instruction_requirements": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "test_requirements": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "issues": []
+}

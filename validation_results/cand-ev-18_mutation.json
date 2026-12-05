@@ -1,0 +1,101 @@
+{
+  "feature_id": "cand-ev-18",
+  "total_mutants": 3,
+  "killed_mutants": 3,
+  "kill_rate": 1.0,
+  "min_kill_rate": 0.8,
+  "passed_kill_threshold": true,
+  "every_req_has_killing_test": true,
+  "strengthening_attempts": 0,
+  "oracle_check": {
+    "runs": 3,
+    "all_passed": true,
+    "identical_results": true,
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "summaries": [
+      "4 passed",
+      "4 passed",
+      "4 passed"
+    ]
+  },
+  "traceability_matrix": [
+    {
+      "req_id": "R1",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_18_r1_fish_composite_converter",
+        "test_mutant_eval.py::test_cand_ev_18_r2_property"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R2",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_18_r2_invalid_composite_inputs"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R3",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_18_r2_invalid_composite_inputs"
+      ],
+      "covered": true
+    }
+  ],
+  "mutant_results": [
+    {
+      "mutant_id": "cand-ev-18-mut-1",
+      "req_id": "R1",
+      "target_module": "src/click/shell_completion.py",
+      "mutation_type": "return_none",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_18_r1_fish_composite_converter",
+        "test_mutant_eval.py::test_cand_ev_18_r2_property"
+      ],
+      "output": "F.F.                                                                     [100%]\n================================== FAILURES ===================================\n_________________ test_cand_ev_18_r1_fish_composite_converter _________________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_18_r1_fish_composite_converter() -> None:\n        \"\"\"Verify R1: FishComplete parses and formats composite key=value parameters.\"\"\"\n        fish = FishComplete(click.Command(\"cli\"), {}, \"cli\", \"_CLI_COMPLETE\")\n        parsed = fish.convert_composite_value(\"env=prod, region=us-east\")\n>       assert parsed == {\"env\": \"prod\", \"region\": \"us-east\"}\nE       AssertionError: assert None == {'env': 'prod', 'region': 'us-east'}\n\ntest_mutant_eval.py:18: AssertionError\n_________________________ test_cand_ev_18_r2_property _________________________\n\n    @pytest.mark.requirement(\"R2\")\n>   @settings(max_examples=20)\n                   ^^^\n\ntest_mutant_eval.py:48: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nk = 'a', v = 'a'\n\n    @pytest.mark.requirement(\"R2\")\n    @settings(max_examples=20)\n    @given(\n        k=st.text(alphabet=st.characters(min_codepoint=97, max_codepoint=122), min_size=1, max_size=10),\n        v=st.text(alphabet=st.characters(min_codepoint=97, max_codepoint=122), min_size=1, max_size=10),\n    )\n    def test_cand_ev_18_r2_property(k: str, v: str) -> None:\n        \"\"\"Property test for R2: Valid key=value pairs convert deterministically.\"\"\"\n        fish = FishComplete(click.Command(\"cli\"), {}, \"cli\", \"_CLI_COMPLETE\")\n>       assert fish.convert_composite_value(f\"{k}={v}\") == {k: v}\nE       AssertionError: assert None == {'a': 'a'}\nE        +  where None = convert_composite_value('a=a')\nE        +    where convert_composite_value = <click.shell_completion.FishComplete object at 0x0000025656EC58D0>.convert_composite_value\nE       Failing test case: test_cand_ev_18_r2_property(\nE           # The test always failed when commented parts were varied together.\nE           k='a',  # or any other generated value\nE           v='a',  # or any other generated value\nE       )\n\ntest_mutant_eval.py:56: AssertionError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_18_r1_fish_composite_converter - Ass...\nFAILED test_mutant_eval.py::test_cand_ev_18_r2_property - AssertionError: ass...\n2 failed, 2 passed in 3.99s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-18-mut-2",
+      "req_id": "R2",
+      "target_module": "src/click/_textwrap.py",
+      "mutation_type": "wrong_exit_code",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_18_r2_invalid_composite_inputs"
+      ],
+      "output": ".F..                                                                     [100%]\n================================== FAILURES ===================================\n_________________ test_cand_ev_18_r2_invalid_composite_inputs _________________\n\n    @pytest.mark.requirement(\"R2\")\n    def test_cand_ev_18_r2_invalid_composite_inputs() -> None:\n        \"\"\"Verify R2: Malformed composite inputs raise ValueError and fail CLI with exit code 2.\"\"\"\n        fish = FishComplete(click.Command(\"cli\"), {}, \"cli\", \"_CLI_COMPLETE\")\n        for bad in (\"\", \"   \", \"missing_equals\", \"=onlyval\", None):\n            with pytest.raises(ValueError):\n>               fish.convert_composite_value(bad)  # type: ignore[arg-type]\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_mutant_eval.py:30: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <click.shell_completion.FishComplete object at 0x00000131CAB40B90>\nraw = None\n\n    def convert_composite_value(self, raw: str) -> dict[str, str]:\n        if not isinstance(raw, str) or not raw.strip():\n            pass  # mutant: wrong_exit_code\n        result: dict[str, str] = {}\n>       for part in raw.split(\",\"):\n                    ^^^^^^^^^\nE       AttributeError: 'NoneType' object has no attribute 'split'\n\nsrc\\click\\shell_completion.py:519: AttributeError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_18_r2_invalid_composite_inputs - Att...\n1 failed, 3 passed in 2.70s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-18-mut-3",
+      "req_id": "R3",
+      "target_module": "src/click/shell_completion.py",
+      "mutation_type": "drop_edge_case",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_18_r2_invalid_composite_inputs"
+      ],
+      "output": ".F..                                                                     [100%]\n================================== FAILURES ===================================\n_________________ test_cand_ev_18_r2_invalid_composite_inputs _________________\n\n    @pytest.mark.requirement(\"R2\")\n    def test_cand_ev_18_r2_invalid_composite_inputs() -> None:\n        \"\"\"Verify R2: Malformed composite inputs raise ValueError and fail CLI with exit code 2.\"\"\"\n        fish = FishComplete(click.Command(\"cli\"), {}, \"cli\", \"_CLI_COMPLETE\")\n        for bad in (\"\", \"   \", \"missing_equals\", \"=onlyval\", None):\n            with pytest.raises(ValueError):\n>               fish.convert_composite_value(bad)  # type: ignore[arg-type]\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_mutant_eval.py:30: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <click.shell_completion.FishComplete object at 0x000001BA6CEC0B90>\nraw = None\n\n    def convert_composite_value(self, raw: str) -> dict[str, str]:\n        if False:  # mutant: drop_edge_case\n            raise ValueError(\"Composite parameter value must be a non-empty string.\")\n        result: dict[str, str] = {}\n>       for part in raw.split(\",\"):\n                    ^^^^^^^^^\nE       AttributeError: 'NoneType' object has no attribute 'split'\n\nsrc\\click\\shell_completion.py:519: AttributeError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_18_r2_invalid_composite_inputs - Att...\n1 failed, 3 passed in 2.75s",
+      "status": "killed"
+    }
+  ],
+  "passed": true,
+  "invalid_mutants": 0,
+  "evaluated_mutants": 3,
+  "kill_rate_formula": "killed_mutants / (total_mutants - invalid_mutants)"
+}

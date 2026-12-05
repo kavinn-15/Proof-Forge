@@ -1,0 +1,20 @@
+version = "1.0"
+
+[metadata]
+author_name = "ProofForge"
+task_id = "task_1"
+feature_id = "cand-ev-1"
+category = "formatting_help"
+difficulty = "medium"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048

@@ -1,0 +1,103 @@
+{
+  "feature_id": "cand-ev-8",
+  "total_mutants": 3,
+  "killed_mutants": 3,
+  "kill_rate": 1.0,
+  "min_kill_rate": 0.8,
+  "passed_kill_threshold": true,
+  "every_req_has_killing_test": true,
+  "strengthening_attempts": 0,
+  "oracle_check": {
+    "runs": 3,
+    "all_passed": true,
+    "identical_results": true,
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "summaries": [
+      "4 passed",
+      "4 passed",
+      "4 passed"
+    ]
+  },
+  "traceability_matrix": [
+    {
+      "req_id": "R1",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization",
+        "test_mutant_eval.py::test_cand_ev_8_r3_backward_compatibility"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R2",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization",
+        "test_mutant_eval.py::test_cand_ev_8_r3_backward_compatibility"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R3",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization"
+      ],
+      "covered": true
+    }
+  ],
+  "mutant_results": [
+    {
+      "mutant_id": "cand-ev-8-mut-1",
+      "req_id": "R1",
+      "target_module": "src/click/types.py",
+      "mutation_type": "return_none",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization",
+        "test_mutant_eval.py::test_cand_ev_8_r3_backward_compatibility"
+      ],
+      "output": "F..F                                                                     [100%]\n================================== FAILURES ===================================\n_________ test_cand_ev_8_r1_func_param_type_aliases_and_normalization _________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_8_r1_func_param_type_aliases_and_normalization() -> None:\n        \"\"\"Verify R1: FuncParamType resolves aliases and normalizes input in Click CLI.\"\"\"\n        ptype = FuncParamType(str.upper, aliases={\"st\": \"status\", \"cfg\": \"config\"}, normalize=True)\n        runner = CliRunner()\n    \n        @click.command()\n        @click.option(\"--action\", type=ptype, required=True)\n        def cmd(action: str) -> None:\n            click.echo(action)\n    \n        res = runner.invoke(cmd, [\"--action\", \"  ST  \"])\n        assert res.exit_code == 0\n        assert res.output.strip() == \"STATUS\"\n>       assert ptype.to_info_dict()[\"aliases\"] == {\"st\": \"status\", \"cfg\": \"config\"}\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: 'NoneType' object is not subscriptable\n\ntest_mutant_eval.py:27: TypeError\n__________________ test_cand_ev_8_r3_backward_compatibility ___________________\n\n    @pytest.mark.requirement(\"R3\")\n    def test_cand_ev_8_r3_backward_compatibility() -> None:\n        \"\"\"Verify R3: FuncParamType without aliases/normalize and --help behave identically.\"\"\"\n        ptype = FuncParamType(int)\n        assert ptype.convert(\"123\", None, None) == 123\n>       assert \"aliases\" not in ptype.to_info_dict()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: argument of type 'NoneType' is not a container or iterable\n\ntest_mutant_eval.py:65: TypeError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization\nFAILED test_mutant_eval.py::test_cand_ev_8_r3_backward_compatibility - TypeEr...\n2 failed, 2 passed in 2.72s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-8-mut-2",
+      "req_id": "R2",
+      "target_module": "examples/complex/complex/commands/cmd_status.py",
+      "mutation_type": "wrong_exit_code",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization",
+        "test_mutant_eval.py::test_cand_ev_8_r3_backward_compatibility"
+      ],
+      "output": "F..F                                                                     [100%]\n================================== FAILURES ===================================\n_________ test_cand_ev_8_r1_func_param_type_aliases_and_normalization _________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_8_r1_func_param_type_aliases_and_normalization() -> None:\n        \"\"\"Verify R1: FuncParamType resolves aliases and normalizes input in Click CLI.\"\"\"\n        ptype = FuncParamType(str.upper, aliases={\"st\": \"status\", \"cfg\": \"config\"}, normalize=True)\n        runner = CliRunner()\n    \n        @click.command()\n        @click.option(\"--action\", type=ptype, required=True)\n        def cmd(action: str) -> None:\n            click.echo(action)\n    \n        res = runner.invoke(cmd, [\"--action\", \"  ST  \"])\n        assert res.exit_code == 0\n        assert res.output.strip() == \"STATUS\"\n>       assert ptype.to_info_dict()[\"aliases\"] == {\"st\": \"status\", \"cfg\": \"config\"}\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: 'NoneType' object is not subscriptable\n\ntest_mutant_eval.py:27: TypeError\n__________________ test_cand_ev_8_r3_backward_compatibility ___________________\n\n    @pytest.mark.requirement(\"R3\")\n    def test_cand_ev_8_r3_backward_compatibility() -> None:\n        \"\"\"Verify R3: FuncParamType without aliases/normalize and --help behave identically.\"\"\"\n        ptype = FuncParamType(int)\n        assert ptype.convert(\"123\", None, None) == 123\n>       assert \"aliases\" not in ptype.to_info_dict()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: argument of type 'NoneType' is not a container or iterable\n\ntest_mutant_eval.py:65: TypeError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization\nFAILED test_mutant_eval.py::test_cand_ev_8_r3_backward_compatibility - TypeEr...\n2 failed, 2 passed in 2.60s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-8-mut-3",
+      "req_id": "R3",
+      "target_module": "src/click/types.py",
+      "mutation_type": "drop_edge_case",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization"
+      ],
+      "output": "F...                                                                     [100%]\n================================== FAILURES ===================================\n_________ test_cand_ev_8_r1_func_param_type_aliases_and_normalization _________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_8_r1_func_param_type_aliases_and_normalization() -> None:\n        \"\"\"Verify R1: FuncParamType resolves aliases and normalizes input in Click CLI.\"\"\"\n        ptype = FuncParamType(str.upper, aliases={\"st\": \"status\", \"cfg\": \"config\"}, normalize=True)\n        runner = CliRunner()\n    \n        @click.command()\n        @click.option(\"--action\", type=ptype, required=True)\n        def cmd(action: str) -> None:\n            click.echo(action)\n    \n        res = runner.invoke(cmd, [\"--action\", \"  ST  \"])\n        assert res.exit_code == 0\n        assert res.output.strip() == \"STATUS\"\n>       assert ptype.to_info_dict()[\"aliases\"] == {\"st\": \"status\", \"cfg\": \"config\"}\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       KeyError: 'aliases'\n\ntest_mutant_eval.py:27: KeyError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_8_r1_func_param_type_aliases_and_normalization\n1 failed, 3 passed in 2.66s",
+      "status": "killed"
+    }
+  ],
+  "passed": true,
+  "invalid_mutants": 0,
+  "evaluated_mutants": 3,
+  "kill_rate_formula": "killed_mutants / (total_mutants - invalid_mutants)"
+}

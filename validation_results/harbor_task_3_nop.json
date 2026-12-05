@@ -1,0 +1,25 @@
+{
+  "task_id": "task_3",
+  "agent": "nop",
+  "command": [
+    "C:\\Users\\Kavin\\AppData\\Local\\Python\\pythoncore-3.14-64\\Scripts\\harbor.exe",
+    "run",
+    "-p",
+    "generated_tasks\\task_3",
+    "-a",
+    "nop",
+    "-k",
+    "1",
+    "-o",
+    "validation_results\\harbor_runs\\task_3_nop",
+    "--no-delete",
+    "-y"
+  ],
+  "exit_code": 0,
+  "reward": 0.0,
+  "classification": "passed",
+  "log_path": "validation_results\\task_3_nop.log",
+  "stdout": "  1/1 Mean: 0.000 ---------------------------------------- 0:00:18 0:00:00\nadhoc \u2022 nop\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 Trials \u2502 Exceptions \u2502  Mean \u2502\n\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 Reward \u2502 Count \u2502\n\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 18s\nResults written to \nvalidation_results\\harbor_runs\\task_3_nop\\2026-12-05__15-54-51\\result.json\nInspect results by running `harbor view \nvalidation_results\\harbor_runs\\task_3_nop`\nShare results by running `harbor upload \nvalidation_results\\harbor_runs\\task_3_nop\\2026-12-05__15-54-51`\n\n",
+  "stderr": "",
+  "status": "PASSED"
+}

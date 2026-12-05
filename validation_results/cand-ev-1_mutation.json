@@ -1,0 +1,103 @@
+{
+  "feature_id": "cand-ev-1",
+  "total_mutants": 3,
+  "killed_mutants": 3,
+  "kill_rate": 1.0,
+  "min_kill_rate": 0.8,
+  "passed_kill_threshold": true,
+  "every_req_has_killing_test": true,
+  "strengthening_attempts": 0,
+  "oracle_check": {
+    "runs": 3,
+    "all_passed": true,
+    "identical_results": true,
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "summaries": [
+      "4 passed",
+      "4 passed",
+      "4 passed"
+    ]
+  },
+  "traceability_matrix": [
+    {
+      "req_id": "R1",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_1_r3_backward_compatibility"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R2",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_1_r2_invalid_section_title_rejected"
+      ],
+      "covered": true
+    },
+    {
+      "req_id": "R3",
+      "mutants_total": 1,
+      "mutants_killed": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_1_r1_usage_error_sections_cli",
+        "test_mutant_eval.py::test_cand_ev_1_r2_invalid_section_title_rejected",
+        "test_mutant_eval.py::test_cand_ev_1_r2_property"
+      ],
+      "covered": true
+    }
+  ],
+  "mutant_results": [
+    {
+      "mutant_id": "cand-ev-1-mut-1",
+      "req_id": "R1",
+      "target_module": "src/click/exceptions.py",
+      "mutation_type": "return_none",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_1_r3_backward_compatibility"
+      ],
+      "output": "...F                                                                     [100%]\n================================== FAILURES ===================================\n__________________ test_cand_ev_1_r3_backward_compatibility ___________________\n\n    @pytest.mark.requirement(\"R3\")\n    def test_cand_ev_1_r3_backward_compatibility() -> None:\n        \"\"\"Verify R3: Standard UsageError and --help remain unchanged without sections.\"\"\"\n        runner = CliRunner()\n    \n        @click.command()\n        @click.option(\"--value\", default=\"ok\", help=\"Sample option.\")\n        def cmd(value: str) -> None:\n            click.echo(value)\n    \n        help_res = runner.invoke(cmd, [\"--help\"])\n        assert help_res.exit_code == 0\n        assert \"Sample option.\" in help_res.output\n    \n        plain = click.UsageError(\"plain message\")\n>       assert plain.format_message() == \"plain message\"\nE       AssertionError: assert None == 'plain message'\nE        +  where None = format_message()\nE        +    where format_message = UsageError('plain message').format_message\n\ntest_mutant_eval.py:77: AssertionError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_1_r3_backward_compatibility - Assert...\n1 failed, 3 passed in 2.76s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-1-mut-2",
+      "req_id": "R2",
+      "target_module": "examples/aliases/aliases.py",
+      "mutation_type": "wrong_exit_code",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_1_r2_invalid_section_title_rejected"
+      ],
+      "output": ".F..                                                                     [100%]\n================================== FAILURES ===================================\n______________ test_cand_ev_1_r2_invalid_section_title_rejected _______________\n\n    @pytest.mark.requirement(\"R2\")\n    def test_cand_ev_1_r2_invalid_section_title_rejected() -> None:\n        \"\"\"Verify R2: Empty or whitespace-only section titles are rejected deterministically.\"\"\"\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntest_mutant_eval.py:39: Failed\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_1_r2_invalid_section_title_rejected\n1 failed, 3 passed in 2.57s",
+      "status": "killed"
+    },
+    {
+      "mutant_id": "cand-ev-1-mut-3",
+      "req_id": "R3",
+      "target_module": "src/click/exceptions.py",
+      "mutation_type": "drop_edge_case",
+      "killed": true,
+      "exit_code": 1,
+      "killing_tests": [
+        "test_mutant_eval.py::test_cand_ev_1_r1_usage_error_sections_cli",
+        "test_mutant_eval.py::test_cand_ev_1_r2_invalid_section_title_rejected",
+        "test_mutant_eval.py::test_cand_ev_1_r2_property"
+      ],
+      "output": "FFF.                                                                     [100%]\n================================== FAILURES ===================================\n_________________ test_cand_ev_1_r1_usage_error_sections_cli __________________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_1_r1_usage_error_sections_cli() -> None:\n        \"\"\"Verify R1: UsageError renders structured help sections through Click CLI.\"\"\"\n        runner = CliRunner()\n    \n        @click.command()\n        @click.option(\"--count\", type=int, default=1)\n        def cmd(count: int) -> None:\n            if count < 0:\n                raise click.UsageError(\n                    \"Count must be non-negative.\",\n                    sections=[(\"Hints\", \"Pass --count 1 or higher\"), (\"Examples\", \"cmd --count 3\")],\n                )\n            click.echo(f\"ok:{count}\")\n    \n        result = runner.invoke(cmd, [\"--count\", \"-1\"])\n        assert result.exit_code == 2\n        assert \"Count must be non-negative.\" in result.output\n>       assert \"[Hints]\" in result.output\nE       assert '[Hints]' in \"Usage: cmd [OPTIONS]\\nTry 'cmd --help' for help.\\n\\nError: Count must be non-negative.\\n\"\nE        +  where \"Usage: cmd [OPTIONS]\\nTry 'cmd --help' for help.\\n\\nError: Count must be non-negative.\\n\" = <Result SystemExit(2)>.output\n\ntest_mutant_eval.py:30: AssertionError\n______________ test_cand_ev_1_r2_invalid_section_title_rejected _______________\n\n    @pytest.mark.requirement(\"R2\")\n    def test_cand_ev_1_r2_invalid_section_title_rejected() -> None:\n        \"\"\"Verify R2: Empty or whitespace-only section titles are rejected deterministically.\"\"\"\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntest_mutant_eval.py:39: Failed\n_________________________ test_cand_ev_1_r2_property __________________________\n\n    @pytest.mark.requirement(\"R2\")\n>   @settings(max_examples=20)\n                   ^^^\n\ntest_mutant_eval.py:47: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ntitle = 'A', body = 'a'\n\n    @pytest.mark.requirement(\"R2\")\n    @settings(max_examples=20)\n    @given(\n        title=st.text(alphabet=st.characters(min_codepoint=65, max_codepoint=90), min_size=1, max_size=12),\n        body=st.text(alphabet=st.characters(min_codepoint=97, max_codepoint=122), min_size=1, max_size=24),\n    )\n    def test_cand_ev_1_r2_property(title: str, body: str) -> None:\n        \"\"\"Property test for R2: Arbitrary valid section titles/bodies format deterministically.\"\"\"\n        err = click.UsageError(\"Validation failed\", sections=[(title, body)])\n        msg1 = err.format_message()\n        msg2 = err.format_message()\n        assert msg1 == msg2\n>       assert f\"[{title}]\" in msg1\nE       AssertionError: assert '[A]' in 'Validation failed'\nE       Failing test case: test_cand_ev_1_r2_property(\nE           # The test always failed when commented parts were varied together.\nE           title='A',  # or any other generated value\nE           body='a',  # or any other generated value\nE       )\n\ntest_mutant_eval.py:58: AssertionError\n=========================== short test summary info ===========================\nFAILED test_mutant_eval.py::test_cand_ev_1_r1_usage_error_sections_cli - asse...\nFAILED test_mutant_eval.py::test_cand_ev_1_r2_invalid_section_title_rejected\nFAILED test_mutant_eval.py::test_cand_ev_1_r2_property - AssertionError: asse...\n3 failed, 1 passed in 4.03s",
+      "status": "killed"
+    }
+  ],
+  "passed": true,
+  "invalid_mutants": 0,
+  "evaluated_mutants": 3,
+  "kill_rate_formula": "killed_mutants / (total_mutants - invalid_mutants)"
+}
