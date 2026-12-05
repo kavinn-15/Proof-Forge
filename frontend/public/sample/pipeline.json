@@ -1,0 +1,132 @@
+{
+ "summary": {
+  "repo": "pallets/click",
+  "base_commit": "0123456789abcdef0123456789abcdef01234567"
+ },
+ "gap": [
+  {
+   "module": "core.py",
+   "density": 0.8,
+   "evidence": [
+    {
+     "type": "asymmetry",
+     "file": "src/click/core.py",
+     "line": 10,
+     "reason": "sample"
+    }
+   ]
+  },
+  {
+   "module": "types.py",
+   "density": 0.3,
+   "evidence": []
+  }
+ ],
+ "candidates": [
+  {
+   "id": "C1",
+   "title": "Sample feature A",
+   "category": "parsing",
+   "status": "selected",
+   "reason": "sample"
+  },
+  {
+   "id": "C2",
+   "title": "Sample feature B",
+   "category": "validation",
+   "status": "rejected",
+   "reason": "already implemented"
+  }
+ ],
+ "similarity": {
+  "labels": [
+   "T1",
+   "T2"
+  ],
+  "matrix": [
+   [
+    1,
+    0.2
+   ],
+   [
+    0.2,
+    1
+   ]
+  ]
+ },
+ "tasks": [
+  {
+   "id": "T1",
+   "title": "Sample task one",
+   "category": "parsing",
+   "modules": [
+    "core.py",
+    "parser.py"
+   ],
+   "requirements": [
+    {
+     "id": "R1",
+     "text": "Sample requirement"
+    }
+   ],
+   "gauntlet": {
+    "rows": [
+     {
+      "req": "R1",
+      "tests": [
+       "test_r1"
+      ],
+      "mutant": "off-by-one",
+      "killed": true
+     },
+     {
+      "req": "R2",
+      "tests": [
+       "test_r2"
+      ],
+      "mutant": "wrong default",
+      "killed": true
+     },
+     {
+      "req": "R3",
+      "tests": [],
+      "mutant": "ignored flag",
+      "killed": false
+     }
+    ],
+    "flaky": "identical"
+   },
+   "validation": {
+    "nop": 0,
+    "oracle": 1,
+    "ledger_id": 3
+   }
+  }
+ ],
+ "ledger": [
+  {
+   "id": 1,
+   "ts": "2026-01-01T00:01:00Z",
+   "command": "git clone pallets/click",
+   "exit_code": 0,
+   "prev_hash": "",
+   "hash": "82a757b71517be189f3c06fb94715d3a3808e8b4acdc4f20ad4506bd7bbac5b7"
+  },
+  {
+   "id": 2,
+   "ts": "2026-01-01T00:02:00Z",
+   "command": "pytest baseline",
+   "exit_code": 0,
+   "prev_hash": "82a757b71517be189f3c06fb94715d3a3808e8b4acdc4f20ad4506bd7bbac5b7",
+   "hash": "93f67a0fa6b7b0bfc30d83cad3c1d951a083c06db7c492132de0ae4f32162965"
+  },
+  {
+   "id": 3,
+   "ts": "2026-01-01T00:03:00Z",
+   "command": "harbor run -a nop",
+   "exit_code": 0,
+   "prev_hash": "93f67a0fa6b7b0bfc30d83cad3c1d951a083c06db7c492132de0ae4f32162965",
+   "hash": "25151321e84354a6543288bba1443a8b8fbd76ed2161b43caca354f4c05a5b03"
+  }
+ ]
+}

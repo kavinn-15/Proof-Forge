@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-02T12:17:23.015239+00:00",
+  "ledger_valid": true,
+  "ledger_entries": 4,
+  "ledger_head_hash": "78e3f459651a50790de301320837e4f4450cedc7ce865bb0abe58b0acd0a7bea",
+  "total_cost_usd": 0.0,
+  "tasks": [
+    {
+      "task_id": "task_1",
+      "feature_id": "cand-ev-1",
+      "title": "Add structured help section layout for UsageError in src/click/exceptions.py",
+      "provenance": [
+        "asym-method-UsageError-68"
+      ],
+      "category": "formatting_help",
+      "modules": [
+        "src/click/exceptions.py",
+        "examples/aliases/aliases.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": null,
+      "flakiness": "not run",
+      "nop_reward": null,
+      "nop_ledger_id": null,
+      "oracle_reward": null,
+      "oracle_ledger_id": null
+    },
+    {
+      "task_id": "task_2",
+      "feature_id": "cand-ev-10",
+      "title": "Add shell completion metadata hook for _NumberParamTypeBase in src/click/types.py",
+      "provenance": [
+        "asym-method-_NumberParamTypeBase-593"
+      ],
+      "category": "shell_completion",
+      "modules": [
+        "src/click/types.py",
+        "examples/inout/inout.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": null,
+      "flakiness": "not run",
+      "nop_reward": null,
+      "nop_ledger_id": null,
+      "oracle_reward": null,
+      "oracle_ledger_id": null
+    },
+    {
+      "task_id": "task_3",
+      "feature_id": "cand-ev-14",
+      "title": "Add scoped context teardown registry for Argument in src/click/core.py",
+      "provenance": [
+        "asym-method-Argument-3698"
+      ],
+      "category": "context_lifecycle",
+      "modules": [
+        "src/click/core.py",
+        "examples/validation/validation.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": null,
+      "flakiness": "not run",
+      "nop_reward": null,
+      "nop_ledger_id": null,
+      "oracle_reward": null,
+      "oracle_ledger_id": null
+    },
+    {
+      "task_id": "task_4",
+      "feature_id": "cand-ev-18",
+      "title": "Add composite parameter type converter for FishComplete in src/click/shell_completion.py",
+      "provenance": [
+        "asym-method-FishComplete-479"
+      ],
+      "category": "type_conversion",
+      "modules": [
+        "src/click/shell_completion.py",
+        "src/click/_textwrap.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": null,
+      "flakiness": "not run",
+      "nop_reward": null,
+      "nop_ledger_id": null,
+      "oracle_reward": null,
+      "oracle_ledger_id": null
+    },
+    {
+      "task_id": "task_5",
+      "feature_id": "cand-ev-8",
+      "title": "Add alias command resolution for FuncParamType in src/click/types.py",
+      "provenance": [
+        "asym-method-FuncParamType-264"
+      ],
+      "category": "cli_parsing",
+      "modules": [
+        "src/click/types.py",
+        "examples/complex/complex/commands/cmd_status.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": null,
+      "flakiness": "not run",
+      "nop_reward": null,
+      "nop_ledger_id": null,
+      "oracle_reward": null,
+      "oracle_ledger_id": null
+    }
+  ],
+  "raw_harbor_runs": []
+}

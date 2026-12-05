@@ -1,0 +1,610 @@
+[
+  {
+    "evidence_id": "asym-method-UsageError-68",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:68",
+    "symbol": "UsageError",
+    "reason": "Sibling class `UsageError` (base `ClickException`) lacks method(s) present on sibling subclasses: format_message.",
+    "snippet": "class UsageError(ClickException)"
+  },
+  {
+    "evidence_id": "asym-method-FileError-342",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:342",
+    "symbol": "FileError",
+    "reason": "Sibling class `FileError` (base `ClickException`) lacks method(s) present on sibling subclasses: show.",
+    "snippet": "class FileError(ClickException)"
+  },
+  {
+    "evidence_id": "asym-param-UsageError-82",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:82",
+    "symbol": "UsageError.__init__",
+    "reason": "`UsageError.__init__` (base `ClickException`) is missing parameter(s) supported by sibling classes: filename, hint.",
+    "snippet": "def __init__(self, message, ctx)"
+  },
+  {
+    "evidence_id": "asym-param-FileError-348",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:348",
+    "symbol": "FileError.__init__",
+    "reason": "`FileError.__init__` (base `ClickException`) is missing parameter(s) supported by sibling classes: ctx, message.",
+    "snippet": "def __init__(self, filename, hint)"
+  },
+  {
+    "evidence_id": "asym-method-_BaseCommand-1664",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/core.py:1664",
+    "symbol": "_BaseCommand",
+    "reason": "Sibling class `_BaseCommand` (base `Command`) lacks method(s) present on sibling subclasses: add_command, collect_usage_pieces, command, format_commands.",
+    "snippet": "class _BaseCommand(Command)"
+  },
+  {
+    "evidence_id": "asym-method-_MultiCommand-2134",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/core.py:2134",
+    "symbol": "_MultiCommand",
+    "reason": "Sibling class `_MultiCommand` (base `Group`) lacks method(s) present on sibling subclasses: add_source, get_command, list_commands.",
+    "snippet": "class _MultiCommand(Group)"
+  },
+  {
+    "evidence_id": "asym-method-CompositeParamType-242",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/types.py:242",
+    "symbol": "CompositeParamType",
+    "reason": "Sibling class `CompositeParamType` (base `ParamType[_ValueT_co]`) lacks method(s) present on sibling subclasses: _normalized_mapping, convert, get_invalid_choice_message, get_metavar.",
+    "snippet": "class CompositeParamType(ParamType[_ValueT_co])"
+  },
+  {
+    "evidence_id": "asym-method-FuncParamType-264",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/types.py:264",
+    "symbol": "FuncParamType",
+    "reason": "Sibling class `FuncParamType` (base `ParamType[_ValueT_co]`) lacks method(s) present on sibling subclasses: _normalized_mapping, arity, get_invalid_choice_message, get_metavar.",
+    "snippet": "class FuncParamType(ParamType[_ValueT_co])"
+  },
+  {
+    "evidence_id": "asym-method-Choice-342",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/types.py:342",
+    "symbol": "Choice",
+    "reason": "Sibling class `Choice` (base `ParamType[_ValueT_co]`) lacks method(s) present on sibling subclasses: arity.",
+    "snippet": "class Choice(ParamType[_ValueT_co])"
+  },
+  {
+    "evidence_id": "asym-method-_NumberParamTypeBase-593",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/types.py:593",
+    "symbol": "_NumberParamTypeBase",
+    "reason": "Sibling class `_NumberParamTypeBase` (base `ParamType[_ValueT_co]`) lacks method(s) present on sibling subclasses: _normalized_mapping, arity, get_invalid_choice_message, get_metavar.",
+    "snippet": "class _NumberParamTypeBase(ParamType[_ValueT_co])"
+  },
+  {
+    "evidence_id": "asym-param-FuncParamType-268",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/types.py:268",
+    "symbol": "FuncParamType.__init__",
+    "reason": "`FuncParamType.__init__` (base `ParamType[_ValueT_co]`) is missing parameter(s) supported by sibling classes: case_sensitive, choices.",
+    "snippet": "def __init__(self, func)"
+  },
+  {
+    "evidence_id": "asym-param-Choice-375",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/types.py:375",
+    "symbol": "Choice.__init__",
+    "reason": "`Choice.__init__` (base `ParamType[_ValueT_co]`) is missing parameter(s) supported by sibling classes: func.",
+    "snippet": "def __init__(self, choices, case_sensitive)"
+  },
+  {
+    "evidence_id": "asym-method-Option-2891",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/core.py:2891",
+    "symbol": "Option",
+    "reason": "Sibling class `Option` (base `Parameter`) lacks method(s) present on sibling subclasses: get_usage_pieces, human_readable_name, make_metavar.",
+    "snippet": "class Option(Parameter)"
+  },
+  {
+    "evidence_id": "asym-method-Argument-3698",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/core.py:3698",
+    "symbol": "Argument",
+    "reason": "Sibling class `Argument` (base `Parameter`) lacks method(s) present on sibling subclasses: _infer_flag_kind, _pick_type, _resolve_lazy_default, _validate.",
+    "snippet": "class Argument(Parameter)"
+  },
+  {
+    "evidence_id": "asym-param-Option-2983",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/core.py:2983",
+    "symbol": "Option.__init__",
+    "reason": "`Option.__init__` (base `Parameter`) is missing parameter(s) supported by sibling classes: required.",
+    "snippet": "def __init__(self, param_decls, show_default, prompt, confirmation_prompt, prompt_required, hide_input, is_flag, flag_value, multiple, count, allow_from_autoenv, type, help, hidden, show_choices, show_envvar, deprecated, **attrs)"
+  },
+  {
+    "evidence_id": "asym-param-Argument-3713",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/core.py:3713",
+    "symbol": "Argument.__init__",
+    "reason": "`Argument.__init__` (base `Parameter`) is missing parameter(s) supported by sibling classes: allow_from_autoenv, confirmation_prompt, count, deprecated.",
+    "snippet": "def __init__(self, param_decls, required, help, **attrs)"
+  },
+  {
+    "evidence_id": "asym-method-ZshComplete-447",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/shell_completion.py:447",
+    "symbol": "ZshComplete",
+    "reason": "Sibling class `ZshComplete` (base `ShellComplete`) lacks method(s) present on sibling subclasses: _check_version, source.",
+    "snippet": "class ZshComplete(ShellComplete)"
+  },
+  {
+    "evidence_id": "asym-method-FishComplete-479",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/shell_completion.py:479",
+    "symbol": "FishComplete",
+    "reason": "Sibling class `FishComplete` (base `ShellComplete`) lacks method(s) present on sibling subclasses: _check_version, source.",
+    "snippet": "class FishComplete(ShellComplete)"
+  },
+  {
+    "evidence_id": "asym-method-PowerShellComplete-516",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/shell_completion.py:516",
+    "symbol": "PowerShellComplete",
+    "reason": "Sibling class `PowerShellComplete` (base `ShellComplete`) lacks method(s) present on sibling subclasses: _check_version, source.",
+    "snippet": "class PowerShellComplete(ShellComplete)"
+  },
+  {
+    "evidence_id": "asym-method-BadParameter-114",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:114",
+    "symbol": "BadParameter",
+    "reason": "Sibling class `BadParameter` (base `UsageError`) lacks method(s) present on sibling subclasses: show.",
+    "snippet": "class BadParameter(UsageError)"
+  },
+  {
+    "evidence_id": "asym-method-NoSuchOption-232",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:232",
+    "symbol": "NoSuchOption",
+    "reason": "Sibling class `NoSuchOption` (base `UsageError`) lacks method(s) present on sibling subclasses: show.",
+    "snippet": "class NoSuchOption(UsageError)"
+  },
+  {
+    "evidence_id": "asym-method-NoSuchCommand-268",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:268",
+    "symbol": "NoSuchCommand",
+    "reason": "Sibling class `NoSuchCommand` (base `UsageError`) lacks method(s) present on sibling subclasses: show.",
+    "snippet": "class NoSuchCommand(UsageError)"
+  },
+  {
+    "evidence_id": "asym-method-BadOptionUsage-304",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:304",
+    "symbol": "BadOptionUsage",
+    "reason": "Sibling class `BadOptionUsage` (base `UsageError`) lacks method(s) present on sibling subclasses: format_message, show.",
+    "snippet": "class BadOptionUsage(UsageError)"
+  },
+  {
+    "evidence_id": "asym-method-BadArgumentUsage-323",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:323",
+    "symbol": "BadArgumentUsage",
+    "reason": "Sibling class `BadArgumentUsage` (base `UsageError`) lacks method(s) present on sibling subclasses: format_message, show.",
+    "snippet": "class BadArgumentUsage(UsageError)"
+  },
+  {
+    "evidence_id": "asym-method-NoArgsIsHelpError-332",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:332",
+    "symbol": "NoArgsIsHelpError",
+    "reason": "Sibling class `NoArgsIsHelpError` (base `UsageError`) lacks method(s) present on sibling subclasses: format_message.",
+    "snippet": "class NoArgsIsHelpError(UsageError)"
+  },
+  {
+    "evidence_id": "asym-param-BadParameter-135",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:135",
+    "symbol": "BadParameter.__init__",
+    "reason": "`BadParameter.__init__` (base `UsageError`) is missing parameter(s) supported by sibling classes: command_name, option_name, possibilities.",
+    "snippet": "def __init__(self, message, ctx, param, param_hint)"
+  },
+  {
+    "evidence_id": "asym-param-NoSuchOption-241",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:241",
+    "symbol": "NoSuchOption.__init__",
+    "reason": "`NoSuchOption.__init__` (base `UsageError`) is missing parameter(s) supported by sibling classes: command_name, param, param_hint.",
+    "snippet": "def __init__(self, option_name, message, possibilities, ctx)"
+  },
+  {
+    "evidence_id": "asym-param-NoSuchCommand-277",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:277",
+    "symbol": "NoSuchCommand.__init__",
+    "reason": "`NoSuchCommand.__init__` (base `UsageError`) is missing parameter(s) supported by sibling classes: option_name, param, param_hint.",
+    "snippet": "def __init__(self, command_name, message, possibilities, ctx)"
+  },
+  {
+    "evidence_id": "asym-param-BadOptionUsage-316",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:316",
+    "symbol": "BadOptionUsage.__init__",
+    "reason": "`BadOptionUsage.__init__` (base `UsageError`) is missing parameter(s) supported by sibling classes: command_name, param, param_hint, possibilities.",
+    "snippet": "def __init__(self, option_name, message, ctx)"
+  },
+  {
+    "evidence_id": "asym-param-NoArgsIsHelpError-335",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/exceptions.py:335",
+    "symbol": "NoArgsIsHelpError.__init__",
+    "reason": "`NoArgsIsHelpError.__init__` (base `UsageError`) is missing parameter(s) supported by sibling classes: command_name, message, option_name, param.",
+    "snippet": "def __init__(self, ctx)"
+  },
+  {
+    "evidence_id": "asym-method-_WindowsConsoleReader-123",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/_winconsole.py:123",
+    "symbol": "_WindowsConsoleReader",
+    "reason": "Sibling class `_WindowsConsoleReader` (base `_WindowsConsoleRawIOBase`) lacks method(s) present on sibling subclasses: _get_error_message, writable, write.",
+    "snippet": "class _WindowsConsoleReader(_WindowsConsoleRawIOBase)"
+  },
+  {
+    "evidence_id": "asym-method-_WindowsConsoleWriter-158",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/_winconsole.py:158",
+    "symbol": "_WindowsConsoleWriter",
+    "reason": "Sibling class `_WindowsConsoleWriter` (base `_WindowsConsoleRawIOBase`) lacks method(s) present on sibling subclasses: readable, readinto.",
+    "snippet": "class _WindowsConsoleWriter(_WindowsConsoleRawIOBase)"
+  },
+  {
+    "evidence_id": "asym-method-AliasedGroup-37",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "examples/aliases/aliases.py:37",
+    "symbol": "AliasedGroup",
+    "reason": "Sibling class `AliasedGroup` (base `click.Group`) lacks method(s) present on sibling subclasses: list_commands.",
+    "snippet": "class AliasedGroup(click.Group)"
+  },
+  {
+    "evidence_id": "asym-method-ComplexCLI-31",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "examples/complex/complex/cli.py:31",
+    "symbol": "ComplexCLI",
+    "reason": "Sibling class `ComplexCLI` (base `click.Group`) lacks method(s) present on sibling subclasses: resolve_command.",
+    "snippet": "class ComplexCLI(click.Group)"
+  },
+  {
+    "evidence_id": "asym-method-AliasedGroup-10",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "tests/typing/typing_aliased_group.py:10",
+    "symbol": "AliasedGroup",
+    "reason": "Sibling class `AliasedGroup` (base `click.Group`) lacks method(s) present on sibling subclasses: list_commands.",
+    "snippet": "class AliasedGroup(click.Group)"
+  },
+  {
+    "evidence_id": "asym-method-_NonClosingTextIOWrapper-59",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/_compat.py:59",
+    "symbol": "_NonClosingTextIOWrapper",
+    "reason": "Sibling class `_NonClosingTextIOWrapper` (base `io.TextIOWrapper`) lacks method(s) present on sibling subclasses: close, fileno, mode, name.",
+    "snippet": "class _NonClosingTextIOWrapper(io.TextIOWrapper)"
+  },
+  {
+    "evidence_id": "asym-method-_NamedTextIOWrapper-156",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/testing.py:156",
+    "symbol": "_NamedTextIOWrapper",
+    "reason": "Sibling class `_NamedTextIOWrapper` (base `io.TextIOWrapper`) lacks method(s) present on sibling subclasses: isatty.",
+    "snippet": "class _NamedTextIOWrapper(io.TextIOWrapper)"
+  },
+  {
+    "evidence_id": "asym-param-_NonClosingTextIOWrapper-60",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/_compat.py:60",
+    "symbol": "_NonClosingTextIOWrapper.__init__",
+    "reason": "`_NonClosingTextIOWrapper.__init__` (base `io.TextIOWrapper`) is missing parameter(s) supported by sibling classes: buffer, mode, name.",
+    "snippet": "def __init__(self, stream, encoding, errors, force_readable, force_writable, **extra)"
+  },
+  {
+    "evidence_id": "asym-param-_NamedTextIOWrapper-172",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/testing.py:172",
+    "symbol": "_NamedTextIOWrapper.__init__",
+    "reason": "`_NamedTextIOWrapper.__init__` (base `io.TextIOWrapper`) is missing parameter(s) supported by sibling classes: **extra, encoding, errors, force_readable.",
+    "snippet": "def __init__(self, buffer, name, mode, **kwargs)"
+  },
+  {
+    "evidence_id": "asym-method-CompletionItem-67",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/shell_completion.py:67",
+    "symbol": "CompletionItem",
+    "reason": "Sibling class `CompletionItem` (base `t.Generic[_ValueT_co]`) lacks method(s) present on sibling subclasses: _normalized_mapping, convert, get_invalid_choice_message, get_metavar.",
+    "snippet": "class CompletionItem(t.Generic[_ValueT_co])"
+  },
+  {
+    "evidence_id": "asym-param-CompletionItem-88",
+    "evidence_type": "sibling_asymmetry",
+    "file_line": "src/click/shell_completion.py:88",
+    "symbol": "CompletionItem.__init__",
+    "reason": "`CompletionItem.__init__` (base `t.Generic[_ValueT_co]`) is missing parameter(s) supported by sibling classes: case_sensitive, choices.",
+    "snippet": "def __init__(self, value, type, help, **kwargs)"
+  },
+  {
+    "evidence_id": "doc-cls-Parameter-2209",
+    "evidence_type": "not_supported_docstring",
+    "file_line": "src/click/core.py:2209",
+    "symbol": "Parameter",
+    "reason": "Docstring of `Parameter` mentions 'not supported' / 'unsupported'.",
+    "snippet": "A parameter to a command comes in two versions: they are either"
+  },
+  {
+    "evidence_id": "nie-src.click.shell_completion-351",
+    "evidence_type": "not_implemented",
+    "file_line": "src/click/shell_completion.py:351",
+    "symbol": "src.click.shell_completion",
+    "reason": "Raises `NotImplementedError` (NotImplementedError).",
+    "snippet": "raise NotImplementedError"
+  },
+  {
+    "evidence_id": "nie-src.click.shell_completion-373",
+    "evidence_type": "not_implemented",
+    "file_line": "src/click/shell_completion.py:373",
+    "symbol": "src.click.shell_completion",
+    "reason": "Raises `NotImplementedError` (NotImplementedError).",
+    "snippet": "raise NotImplementedError"
+  },
+  {
+    "evidence_id": "doc-cls-CliRunner-317",
+    "evidence_type": "not_supported_docstring",
+    "file_line": "src/click/testing.py:317",
+    "symbol": "CliRunner",
+    "reason": "Docstring of `CliRunner` mentions 'not supported' / 'unsupported'.",
+    "snippet": "The CLI runner provides functionality to invoke a Click command line"
+  },
+  {
+    "evidence_id": "doc-cls-FloatRange-776",
+    "evidence_type": "not_supported_docstring",
+    "file_line": "src/click/types.py:776",
+    "symbol": "FloatRange",
+    "reason": "Docstring of `FloatRange` mentions 'not supported' / 'unsupported'.",
+    "snippet": "Restrict a :data:`click.FLOAT` value to a range of accepted"
+  },
+  {
+    "evidence_id": "skipdec-test_group_chaining-222",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_chain.py:222",
+    "symbol": "test_group_chaining",
+    "reason": "Test `test_group_chaining` is decorated with `pytest.mark.xfail`.",
+    "snippet": "@pytest.mark.xfail"
+  },
+  {
+    "evidence_id": "nie-tests.test_options-3630",
+    "evidence_type": "not_implemented",
+    "file_line": "tests/test_options.py:3630",
+    "symbol": "tests.test_options",
+    "reason": "Raises `NotImplementedError` (NotImplementedError(flag_type)).",
+    "snippet": "raise NotImplementedError(flag_type)"
+  },
+  {
+    "evidence_id": "skipdec-test_secho_non_text-306",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:306",
+    "symbol": "test_secho_non_text",
+    "reason": "Test `test_secho_non_text` is decorated with `pytest.mark.skipif(platform.system() == 'Windows', reason='No style on Windows.')`.",
+    "snippet": "@pytest.mark.skipif(platform.system() == 'Windows', reason='No style on Windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_getchar_windows-390",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:390",
+    "symbol": "test_getchar_windows",
+    "reason": "Test `test_getchar_windows` is decorated with `pytest.mark.skipif(not WIN, reason='Tests user-input using the msvcrt module.')`.",
+    "snippet": "@pytest.mark.skipif(not WIN, reason='Tests user-input using the msvcrt module.')"
+  },
+  {
+    "evidence_id": "skipdec-test_getchar_special_key_windows-403",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:403",
+    "symbol": "test_getchar_special_key_windows",
+    "reason": "Test `test_getchar_special_key_windows` is decorated with `pytest.mark.skipif(not WIN, reason='Tests special character inputs using the msvcrt module.')`.",
+    "snippet": "@pytest.mark.skipif(not WIN, reason='Tests special character inputs using the msvcrt module.')"
+  },
+  {
+    "evidence_id": "skipdec-test_getchar_windows_exceptions-416",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:416",
+    "symbol": "test_getchar_windows_exceptions",
+    "reason": "Test `test_getchar_windows_exceptions` is decorated with `pytest.mark.skipif(not WIN, reason='Tests user-input using the msvcrt module.')`.",
+    "snippet": "@pytest.mark.skipif(not WIN, reason='Tests user-input using the msvcrt module.')"
+  },
+  {
+    "evidence_id": "skipdec-test_fast_edit-425",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:425",
+    "symbol": "test_fast_edit",
+    "reason": "Test `test_fast_edit` is decorated with `pytest.mark.skipif(WIN, reason='No sed on Windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='No sed on Windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_edit-431",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:431",
+    "symbol": "test_edit",
+    "reason": "Test `test_edit` is decorated with `pytest.mark.skipif(WIN, reason='No sed on Windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='No sed on Windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_edit_pathlib-453",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:453",
+    "symbol": "test_edit_pathlib",
+    "reason": "Test `test_edit_pathlib` is decorated with `pytest.mark.skipif(WIN, reason='No sed on Windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='No sed on Windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_editor_windows_path_normalization-585",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:585",
+    "symbol": "test_editor_windows_path_normalization",
+    "reason": "Test `test_editor_windows_path_normalization` is decorated with `pytest.mark.skipif(not WIN, reason='Windows-specific editor paths')`.",
+    "snippet": "@pytest.mark.skipif(not WIN, reason='Windows-specific editor paths')"
+  },
+  {
+    "evidence_id": "skipdec-test_get_pager_file_with_real_pager_binary_stream-740",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:740",
+    "symbol": "test_get_pager_file_with_real_pager_binary_stream",
+    "reason": "Test `test_get_pager_file_with_real_pager_binary_stream` is decorated with `pytest.mark.skipif(WIN, reason='Exercises the pipe pager path; Windows uses _tempfilepager.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='Exercises the pipe pager path; Windows uses _tempfilepager.')"
+  },
+  {
+    "evidence_id": "skipdec-test_echo_via_pager_real_pager_handles_ansi-762",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:762",
+    "symbol": "test_echo_via_pager_real_pager_handles_ansi",
+    "reason": "Test `test_echo_via_pager_real_pager_handles_ansi` is decorated with `pytest.mark.skipif(WIN, reason='Exercises the pipe pager path; Windows uses _tempfilepager.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='Exercises the pipe pager path; Windows uses _tempfilepager.')"
+  },
+  {
+    "evidence_id": "skipdec-test_pipepager_less_detection_matches_stem-786",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:786",
+    "symbol": "test_pipepager_less_detection_matches_stem",
+    "reason": "Test `test_pipepager_less_detection_matches_stem` is decorated with `pytest.mark.skipif(WIN, reason='The fake pager is a shell script.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='The fake pager is a shell script.')"
+  },
+  {
+    "evidence_id": "skipdec-test_pipepager_less_detection_case_insensitive_on_windows-806",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:806",
+    "symbol": "test_pipepager_less_detection_case_insensitive_on_windows",
+    "reason": "Test `test_pipepager_less_detection_case_insensitive_on_windows` is decorated with `pytest.mark.skipif(WIN, reason='The fake pager is a shell script.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='The fake pager is a shell script.')"
+  },
+  {
+    "evidence_id": "skipdec-test_tempfile_pager_accepts_text-1203",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:1203",
+    "symbol": "test_tempfile_pager_accepts_text",
+    "reason": "Test `test_tempfile_pager_accepts_text` is decorated with `pytest.mark.skipif(shutil.which('cat') is None, reason='cat not available')`.",
+    "snippet": "@pytest.mark.skipif(shutil.which('cat') is None, reason='cat not available')"
+  },
+  {
+    "evidence_id": "skipdec-test_tempfile_pager_handles_ansi-1227",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:1227",
+    "symbol": "test_tempfile_pager_handles_ansi",
+    "reason": "Test `test_tempfile_pager_handles_ansi` is decorated with `pytest.mark.skipif(shutil.which('cat') is None, reason='cat not available')`.",
+    "snippet": "@pytest.mark.skipif(shutil.which('cat') is None, reason='cat not available')"
+  },
+  {
+    "evidence_id": "skipdec-test_tempfile_pager_passes_pager_params-1243",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:1243",
+    "symbol": "test_tempfile_pager_passes_pager_params",
+    "reason": "Test `test_tempfile_pager_passes_pager_params` is decorated with `pytest.mark.skipif(shutil.which('head') is None, reason='head not available')`.",
+    "snippet": "@pytest.mark.skipif(shutil.which('head') is None, reason='head not available')"
+  },
+  {
+    "evidence_id": "skipdec-test_tempfile_pager_closes_file_before_unlink-1259",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_termui.py:1259",
+    "symbol": "test_tempfile_pager_closes_file_before_unlink",
+    "reason": "Test `test_tempfile_pager_closes_file_before_unlink` is decorated with `pytest.mark.skipif(shutil.which('cat') is None, reason='cat not available')`.",
+    "snippet": "@pytest.mark.skipif(shutil.which('cat') is None, reason='cat not available')"
+  },
+  {
+    "evidence_id": "skipdec-test_capture_fd_windows_error-629",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_testing.py:629",
+    "symbol": "test_capture_fd_windows_error",
+    "reason": "Test `test_capture_fd_windows_error` is decorated with `pytest.mark.skipif(sys.platform != 'win32', reason='Windows-only test')`.",
+    "snippet": "@pytest.mark.skipif(sys.platform != 'win32', reason='Windows-only test')"
+  },
+  {
+    "evidence_id": "skipdec-test_path_resolve_symlink-53",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_types/test_Path.py:53",
+    "symbol": "test_path_resolve_symlink",
+    "reason": "Test `test_path_resolve_symlink` is decorated with `pytest.mark.skipif(not _symlinks_supported(), reason=\"The current OS or FS doesn't support symlinks.\")`.",
+    "snippet": "@pytest.mark.skipif(not _symlinks_supported(), reason=\"The current OS or FS doesn't support symlinks.\")"
+  },
+  {
+    "evidence_id": "skipdec-test_path_surrogates-91",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_types/test_Path.py:91",
+    "symbol": "test_path_surrogates",
+    "reason": "Test `test_path_surrogates` is decorated with `pytest.mark.skipif(not _non_utf8_filenames_supported(), reason=\"The current OS or FS doesn't support non-UTF-8 filenames.\")`.",
+    "snippet": "@pytest.mark.skipif(not _non_utf8_filenames_supported(), reason=\"The current OS or FS doesn't support non-UTF-8 filenames.\")"
+  },
+  {
+    "evidence_id": "skipdec-test_invalid_path_with_esc_sequence-161",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_types/test_Path.py:161",
+    "symbol": "test_invalid_path_with_esc_sequence",
+    "reason": "Test `test_invalid_path_with_esc_sequence` is decorated with `pytest.mark.skipif(platform.system() == 'Windows', reason='Filepath syntax differences.')`.",
+    "snippet": "@pytest.mark.skipif(platform.system() == 'Windows', reason='Filepath syntax differences.')"
+  },
+  {
+    "evidence_id": "skipdec-test_echo_writing_to_standard_error-92",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_utils/test_echo.py:92",
+    "symbol": "test_echo_writing_to_standard_error",
+    "reason": "Test `test_echo_writing_to_standard_error` is decorated with `pytest.mark.skipif(WIN, reason='Test too complex to make work windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='Test too complex to make work windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_echo_via_pager-155",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_utils/test_echo_via_pager.py:155",
+    "symbol": "test_echo_via_pager",
+    "reason": "Test `test_echo_via_pager` is decorated with `pytest.mark.skipif(WIN, reason='Different behavior on windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='Different behavior on windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_echo_via_pager_yields_before_exception-194",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_utils/test_echo_via_pager.py:194",
+    "symbol": "test_echo_via_pager_yields_before_exception",
+    "reason": "Test `test_echo_via_pager_yields_before_exception` is decorated with `pytest.mark.skipif(WIN, reason='Different behavior on windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='Different behavior on windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_stress_echo_via_pager_exception_cleanup-231",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_utils/test_echo_via_pager.py:231",
+    "symbol": "test_stress_echo_via_pager_exception_cleanup",
+    "reason": "Test `test_stress_echo_via_pager_exception_cleanup` is decorated with `pytest.mark.skipif(WIN, reason='Different behavior on windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='Different behavior on windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_open_file_atomic_permissions_existing_file-85",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_utils/test_open_file.py:85",
+    "symbol": "test_open_file_atomic_permissions_existing_file",
+    "reason": "Test `test_open_file_atomic_permissions_existing_file` is decorated with `pytest.mark.skipif(WIN, reason='os.chmod() is not fully supported on Windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='os.chmod() is not fully supported on Windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_open_file_atomic_permissions_new_file-101",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_utils/test_open_file.py:101",
+    "symbol": "test_open_file_atomic_permissions_new_file",
+    "reason": "Test `test_open_file_atomic_permissions_new_file` is decorated with `pytest.mark.skipif(WIN, reason='os.stat() is not fully supported on Windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='os.stat() is not fully supported on Windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_prompts_abort-44",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_utils/test_prompt.py:44",
+    "symbol": "test_prompts_abort",
+    "reason": "Test `test_prompts_abort` is decorated with `pytest.mark.skipif(WIN, reason='Different behavior on windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='Different behavior on windows.')"
+  },
+  {
+    "evidence_id": "skipdec-test_full_prompt_passed_to_readline-71",
+    "evidence_type": "skipped_or_xfail_test",
+    "file_line": "tests/test_utils/test_prompt.py:71",
+    "symbol": "test_full_prompt_passed_to_readline",
+    "reason": "Test `test_full_prompt_passed_to_readline` is decorated with `pytest.mark.skipif(WIN, reason='Different behavior on windows.')`.",
+    "snippet": "@pytest.mark.skipif(WIN, reason='Different behavior on windows.')"
+  }
+]

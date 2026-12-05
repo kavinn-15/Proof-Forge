@@ -1,0 +1,25 @@
+repo_url: "https://github.com/pallets/click.git"
+
+docker:
+  image: "python:3.12-slim"
+  timeout_seconds: 300
+
+pipeline:
+  min_candidates: 15
+  select_count: 5
+  min_kill_rate: 0.80
+  oracle_repeats: 3
+
+llm:
+  model: ""
+  max_retries: 3
+  max_cost_usd: 2.0
+
+paths:
+  clone_dir: "repos/click"
+  tasks_dir: "generated_tasks"
+  validation_dir: "validation_results"
+  ledger_path: "ledger/ledger.jsonl"
+  prompts_dir: "prompts"
+  logs_dir: "logs"
+  reports_dir: "reports"

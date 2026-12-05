@@ -1,0 +1,21 @@
+{
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "base_tag": null,
+  "harbor_version": null,
+  "image_digests": {},
+  "model_names": [],
+  "prompt_hashes": {
+    "critic.txt": "bf61ee052ac49a7bb7f1902df2d3080d74f8f150c340094bc9edb25e5ff23d89",
+    "proposer.txt": "9ff44a829df0292f714ab435eabdee83f26ea3d7ed677502a9caea2f0dfac807",
+    "solution_engineer.txt": "c24494cc3348da583bc229e92fca7ecd0502009e480b3058816f5f67b51c8fda",
+    "spec_writer.txt": "ee74d4c335377d51d6d6932411cd6f90b822d330f7d5786ee1802e93084b90d4",
+    "test_engineer.txt": "721a40c3c3e401ce36ef5c0bc8ae3ea1b98e3247b684500bc85fcc4cb2af8762"
+  },
+  "ledger": {
+    "path": "ledger/ledger.jsonl",
+    "entries": 4,
+    "head_hash": "78e3f459651a50790de301320837e4f4450cedc7ce865bb0abe58b0acd0a7bea",
+    "valid": true
+  },
+  "updated_at": "2026-12-02T12:17:22.847532+00:00"
+}
