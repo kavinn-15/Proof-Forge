@@ -2,26 +2,49 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
 import re
 import secrets
+import smtplib
 import subprocess
 import sys
 import threading
+import time
 import uuid
 import zipfile
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
-from flask import Flask, Response, jsonify, request, session
+from dotenv import load_dotenv
+from flask import Flask, Response, jsonify, redirect, request, session
 from flask_cors import CORS
-from werkzeug.security import check_password_hash, generate_password_hash
 
+from src.auth_db import AuthStore, validate_password_strength, verify_password
+from src.email_service import (
+    send_password_changed_email,
+    send_password_reset_email,
+    send_verification_otp_email,
+    send_welcome_email,
+    smtp_is_configured,
+)
 from src.ledger import read_ledger, verify_ledger
+from src.oauth_providers import (
+    SUPPORTED_PROVIDERS,
+    build_authorize_url,
+    build_callback_url,
+    exchange_code_for_identity,
+    generate_pkce_pair,
+    is_safe_redirect_path,
+    provider_status,
+)
+
+load_dotenv()
 
 ROOT = Path(__file__).resolve().parent
 LEDGER_PATH = ROOT / "ledger" / "ledger.jsonl"
@@ -32,6 +55,8 @@ TASKS_DIR = ROOT / "generated_tasks"
 DEFAULT_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
     "http://localhost:4173",
     "http://127.0.0.1:4173",
 ]
@@ -42,24 +67,31 @@ ALLOWED_ORIGINS = (
     else DEFAULT_ALLOWED_ORIGINS
 )
 
+_is_prod = os.getenv("PROOFFORGE_ENV", "").strip().lower() == "production"
+_secret_key = os.getenv("PROOFFORGE_SECRET_KEY", "").strip()
+if _is_prod and len(_secret_key) < 32:
+    raise RuntimeError("PROOFFORGE_SECRET_KEY (>= 32 chars) is required when PROOFFORGE_ENV=production.")
+
 app = Flask(__name__)
-app.secret_key = os.getenv("PROOFFORGE_SECRET_KEY", "").strip() or secrets.token_hex(32)
+app.secret_key = _secret_key or secrets.token_hex(32)
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=_is_prod or os.getenv("PROOFFORGE_COOKIE_SECURE", "false").strip().lower() == "true",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
 )
 CORS(app, resources={r"/api/*": {"origins": ALLOWED_ORIGINS}}, supports_credentials=True)
 
-_USERS_LOCK = threading.Lock()
-_DEFAULT_USER_EMAIL = os.getenv("PROOFFORGE_AUTH_USER", "admin@proofforge.local").strip().lower()
-_DEFAULT_USER_PASSWORD = os.getenv("PROOFFORGE_AUTH_PASSWORD", "proofforge")
-_USERS: dict[str, dict[str, str]] = {
-    _DEFAULT_USER_EMAIL: {
-        "email": _DEFAULT_USER_EMAIL,
-        "name": "ProofForge Admin",
-        "password_hash": generate_password_hash(_DEFAULT_USER_PASSWORD),
-    }
-}
+AUTH_STORE = AuthStore(Path(os.getenv("PROOFFORGE_AUTH_DB", str(ROOT / "data" / "proofforge_auth.db"))))
+
+_BOOTSTRAP_EMAIL = (os.getenv("PROOFFORGE_BOOTSTRAP_ADMIN_EMAIL") or "").strip().lower()
+_BOOTSTRAP_PW = os.getenv("PROOFFORGE_BOOTSTRAP_ADMIN_PASSWORD") or ""
+if _BOOTSTRAP_EMAIL and _BOOTSTRAP_PW:
+    if validate_password_strength(_BOOTSTRAP_PW) is None:
+        AUTH_STORE.ensure_seed_user(_BOOTSTRAP_EMAIL, "ProofForge Admin", _BOOTSTRAP_PW)
+
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").strip().rstrip("/")
+BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:5000").strip().rstrip("/")
 
 _PIPELINE_LOCK = threading.Lock()
 _PIPELINE_STATE: dict[str, Any] = {
@@ -224,7 +256,9 @@ def _build_gap_groups(gaps: list[dict[str, Any]] | None) -> list[dict[str, Any]]
 
 
 @app.get("/api/dashboard")
-def get_dashboard() -> Response:
+def get_dashboard() -> tuple[Response, int] | Response:
+    if not _current_user():
+        return jsonify({"error": "Authentication required."}), 401
     manifest = _load_json(MANIFEST_PATH)
     baseline = _load_json(VALIDATION_DIR / "baseline.json")
     ast_index = _build_ast_summary(_load_json(VALIDATION_DIR / "ast_index.json"))
@@ -378,14 +412,60 @@ def get_dashboard() -> Response:
     return jsonify(payload)
 
 
+def _client_ip() -> str:
+    forwarded = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    return forwarded or request.remote_addr or "local"
+
+
+def _current_user() -> dict[str, Any] | None:
+    user = session.get("user")
+    sid = session.get("sid")
+    if not user or not AUTH_STORE.is_session_valid(sid):
+        if user or sid:
+            session.pop("user", None)
+            session.pop("sid", None)
+        return None
+    fresh = AUTH_STORE.get_user_by_email(str(user.get("email", "")))
+    if not fresh:
+        session.pop("user", None)
+        session.pop("sid", None)
+        return None
+    return AUTH_STORE.public_user(fresh)
+
+
+def _establish_session(user_row: dict[str, Any], remember_me: bool = False) -> dict[str, Any]:
+    user_obj = AUTH_STORE.public_user(user_row)
+    sid = AUTH_STORE.create_session(user_obj["email"], remember_me=remember_me)
+    session.permanent = bool(remember_me)
+    session["user"] = user_obj
+    session["sid"] = sid
+    if not session.get("csrf_token"):
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return user_obj
+
+
+def _verify_csrf() -> tuple[Response, int] | None:
+    expected = session.get("csrf_token")
+    provided = request.headers.get("X-CSRF-Token", "")
+    if not expected or not provided or not secrets.compare_digest(str(expected), str(provided)):
+        return jsonify({"error": "Invalid or missing CSRF token."}), 403
+    return None
+
+
 @app.get("/api/auth/me")
 def api_auth_me() -> Response:
-    user = session.get("user")
-    return jsonify({"authenticated": bool(user), "user": user})
+    user = _current_user()
+    if user and not session.get("csrf_token"):
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return jsonify({"authenticated": bool(user), "user": user, "csrf_token": session.get("csrf_token") if user else None})
 
 
 @app.post("/api/auth/login")
 def api_auth_login() -> tuple[Response, int] | Response:
+    allowed, retry = AUTH_STORE.check_rate_limit(f"login:{_client_ip()}", max_requests=20, window_seconds=300)
+    if not allowed:
+        return jsonify({"error": f"Too many login attempts. Try again in {retry}s."}), 429
+
     body = request.get_json(silent=True) or {}
     if not isinstance(body, dict):
         return jsonify({"error": "Invalid JSON request body."}), 400
@@ -396,18 +476,29 @@ def api_auth_login() -> tuple[Response, int] | Response:
     if not password:
         return jsonify({"field": "password", "error": "Password is required."}), 400
 
-    with _USERS_LOCK:
-        record = _USERS.get(email)
-    if not record or not check_password_hash(record["password_hash"], password):
+    record = AUTH_STORE.get_user_by_email(email)
+    if not record or not verify_password(record.get("password_hash"), password):
         return jsonify({"error": "Invalid email or password."}), 401
 
-    user_obj = {"email": record["email"], "name": record["name"]}
-    session["user"] = user_obj
-    return jsonify({"authenticated": True, "user": user_obj})
+    if not record.get("email_verified"):
+        return jsonify(
+            {
+                "error": "Please verify your email address before signing in.",
+                "requires_verification": True,
+                "email": record["email"],
+            }
+        ), 403
+
+    user_obj = _establish_session(record, remember_me=bool(body.get("remember_me")))
+    return jsonify({"authenticated": True, "user": user_obj, "csrf_token": session.get("csrf_token")})
 
 
 @app.post("/api/auth/register")
 def api_auth_register() -> tuple[Response, int] | Response:
+    allowed, retry = AUTH_STORE.check_rate_limit(f"register:{_client_ip()}", max_requests=12, window_seconds=300)
+    if not allowed:
+        return jsonify({"error": f"Too many registration attempts. Try again in {retry}s."}), 429
+
     body = request.get_json(silent=True) or {}
     if not isinstance(body, dict):
         return jsonify({"error": "Invalid JSON request body."}), 400
@@ -416,72 +507,348 @@ def api_auth_register() -> tuple[Response, int] | Response:
     password = str(body.get("password") or "")
     if not email or "@" not in email:
         return jsonify({"field": "email", "error": "Enter a valid email address."}), 400
-    if len(password) < 6:
-        return jsonify({"field": "password", "error": "Password must be at least 6 characters."}), 400
+    pw_err = validate_password_strength(password)
+    if pw_err:
+        return jsonify({"field": "password", "error": pw_err}), 400
 
-    with _USERS_LOCK:
-        if email in _USERS:
-            return jsonify({"field": "email", "error": "An account with this email already exists."}), 409
-        _USERS[email] = {
+    user_row, err = AUTH_STORE.create_pending_user(email, name, password)
+    if err or not user_row:
+        return jsonify({"field": "email", "error": err or "Could not register account."}), 409
+
+    otp_code, _ = AUTH_STORE.create_otp(email, "register", enforce_cooldown=False)
+    email_configured = smtp_is_configured()
+    email_sent = False
+    delivery_error: str | None = None
+    if otp_code and email_configured:
+        email_sent, delivery_error = send_verification_otp_email(email, user_row["name"], otp_code)
+
+    return jsonify(
+        {
+            "authenticated": False,
+            "requires_verification": True,
             "email": email,
-            "name": name[:80],
-            "password_hash": generate_password_hash(password),
+            "email_configured": email_configured,
+            "email_sent": email_sent,
+            "message": (
+                "Verification code sent to your email address."
+                if email_sent
+                else "Account created, but outbound email (SMTP) is not configured or failed to deliver."
+                if not email_configured or delivery_error
+                else "Account created."
+            ),
         }
+    ), 201
 
-    user_obj = {"email": email, "name": name[:80]}
-    session["user"] = user_obj
-    return jsonify({"authenticated": True, "user": user_obj}), 201
+
+@app.post("/api/auth/verify-otp")
+def api_auth_verify_otp() -> tuple[Response, int] | Response:
+    allowed, retry = AUTH_STORE.check_rate_limit(f"verify_otp:{_client_ip()}", max_requests=15, window_seconds=300)
+    if not allowed:
+        return jsonify({"error": f"Too many verification attempts. Try again in {retry}s."}), 429
+
+    body = request.get_json(silent=True) or {}
+    if not isinstance(body, dict):
+        return jsonify({"error": "Invalid JSON request body."}), 400
+    email = str(body.get("email") or "").strip().lower()
+    otp = str(body.get("otp") or "").strip()
+    if not email or "@" not in email:
+        return jsonify({"field": "email", "error": "Enter a valid email address."}), 400
+
+    ok, err = AUTH_STORE.verify_otp(email, "register", otp)
+    if not ok:
+        return jsonify({"field": "otp", "error": err or "Invalid or expired verification code."}), 400
+
+    record = AUTH_STORE.get_user_by_email(email)
+    if not record:
+        return jsonify({"error": "Account not found."}), 404
+
+    if smtp_is_configured():
+        send_welcome_email(email, record["name"])
+
+    user_obj = _establish_session(record, remember_me=False)
+    return jsonify(
+        {
+            "authenticated": True,
+            "user": user_obj,
+            "csrf_token": session.get("csrf_token"),
+            "message": "Email verified successfully.",
+        }
+    )
+
+
+@app.post("/api/auth/resend-otp")
+def api_auth_resend_otp() -> tuple[Response, int] | Response:
+    allowed, retry = AUTH_STORE.check_rate_limit(f"resend_otp:{_client_ip()}", max_requests=10, window_seconds=300)
+    if not allowed:
+        return jsonify({"error": f"Too many resend requests. Try again in {retry}s."}), 429
+
+    body = request.get_json(silent=True) or {}
+    if not isinstance(body, dict):
+        return jsonify({"error": "Invalid JSON request body."}), 400
+    email = str(body.get("email") or "").strip().lower()
+    if not email or "@" not in email:
+        return jsonify({"field": "email", "error": "Enter a valid email address."}), 400
+
+    record = AUTH_STORE.get_user_by_email(email)
+    email_configured = smtp_is_configured()
+    if not record or record.get("email_verified"):
+        return jsonify(
+            {
+                "ok": True,
+                "email_configured": email_configured,
+                "cooldown_seconds": 45,
+                "message": "If an unverified account exists for that email, a new verification code has been issued.",
+            }
+        )
+
+    otp_code, wait = AUTH_STORE.create_otp(email, "register", enforce_cooldown=True)
+    if wait > 0:
+        return jsonify({"error": f"Please wait {wait} seconds before requesting a new code.", "retry_after": wait}), 429
+
+    email_sent = False
+    if otp_code and email_configured:
+        email_sent, _ = send_verification_otp_email(email, record["name"], otp_code)
+
+    return jsonify(
+        {
+            "ok": True,
+            "email_configured": email_configured,
+            "email_sent": email_sent,
+            "cooldown_seconds": 45,
+            "message": (
+                "A new 6-digit verification code has been sent."
+                if email_sent
+                else "Verification code regenerated, but outbound email (SMTP) is not configured."
+            ),
+        }
+    )
 
 
 @app.post("/api/auth/logout")
-def api_auth_logout() -> Response:
+def api_auth_logout() -> tuple[Response, int] | Response:
+    if _current_user():
+        csrf_err = _verify_csrf()
+        if csrf_err:
+            return csrf_err
+    AUTH_STORE.revoke_session(session.get("sid"))
     session.pop("user", None)
+    session.pop("sid", None)
+    session.pop("csrf_token", None)
     return jsonify({"authenticated": False, "user": None})
 
 
 @app.patch("/api/auth/profile")
 def api_auth_profile() -> tuple[Response, int] | Response:
-    current = session.get("user")
+    current = _current_user()
     if not current:
         return jsonify({"error": "Authentication required."}), 401
+    csrf_err = _verify_csrf()
+    if csrf_err:
+        return csrf_err
 
     body = request.get_json(silent=True) or {}
     if not isinstance(body, dict):
         return jsonify({"error": "Invalid JSON request body."}), 400
 
-    email = str(current.get("email", "")).lower()
+    email = current["email"]
     new_name = body.get("name")
     current_pw = body.get("current_password")
     new_pw = body.get("new_password")
 
-    with _USERS_LOCK:
-        record = _USERS.get(email)
-        if not record:
-            return jsonify({"error": "User account not found."}), 404
+    updated, err_payload, status_code = AUTH_STORE.update_profile(
+        email,
+        new_name=str(new_name) if new_name is not None else None,
+        current_password=str(current_pw) if current_pw is not None else None,
+        new_password=str(new_pw) if new_pw is not None else None,
+    )
+    if err_payload or not updated:
+        return jsonify(err_payload or {"error": "Update failed."}), status_code
 
-        if new_name is not None:
-            cleaned_name = str(new_name).strip()
-            if not cleaned_name:
-                return jsonify({"field": "name", "error": "Display name cannot be empty."}), 400
-            record["name"] = cleaned_name[:80]
+    if new_pw is not None and str(new_pw) != "" and smtp_is_configured():
+        send_password_changed_email(email)
 
-        if new_pw is not None and str(new_pw) != "":
-            if not current_pw or not check_password_hash(record["password_hash"], str(current_pw)):
-                return jsonify({"field": "current_password", "error": "Current password is incorrect."}), 400
-            if len(str(new_pw)) < 6:
-                return jsonify({"field": "new_password", "error": "New password must be at least 6 characters."}), 400
-            record["password_hash"] = generate_password_hash(str(new_pw))
-
-        user_obj = {"email": record["email"], "name": record["name"]}
-        session["user"] = user_obj
-
+    user_obj = AUTH_STORE.public_user(updated)
+    session["user"] = user_obj
     return jsonify({"authenticated": True, "user": user_obj})
+
+
+@app.post("/api/auth/forgot-password")
+def api_auth_forgot_password() -> tuple[Response, int] | Response:
+    allowed, retry = AUTH_STORE.check_rate_limit(f"forgot:{_client_ip()}", max_requests=8, window_seconds=300)
+    if not allowed:
+        return jsonify({"error": f"Too many password reset requests. Try again in {retry}s."}), 429
+
+    body = request.get_json(silent=True) or {}
+    if not isinstance(body, dict):
+        return jsonify({"error": "Invalid JSON request body."}), 400
+    email = str(body.get("email") or "").strip().lower()
+    if not email or "@" not in email:
+        return jsonify({"field": "email", "error": "Enter a valid email address."}), 400
+
+    email_configured = smtp_is_configured()
+    record = AUTH_STORE.get_user_by_email(email)
+    email_sent = False
+    if record:
+        raw_token = AUTH_STORE.create_reset_token(email)
+        otp_code, _ = AUTH_STORE.create_otp(email, "reset_password", enforce_cooldown=False)
+        if email_configured and otp_code:
+            reset_url = f"{FRONTEND_URL}/reset-password?token={raw_token}"
+            sent, _err = send_password_reset_email(email, reset_url, otp_code)
+            email_sent = bool(sent)
+
+    return jsonify(
+        {
+            "ok": True,
+            "email_configured": email_configured,
+            "email_sent": email_sent,
+            "message": (
+                "If an account matches that email, password reset instructions have been processed."
+                if email_configured
+                else "Password reset request recorded, but outbound email (SMTP) is not configured on this server."
+            ),
+        }
+    )
+
+
+@app.post("/api/auth/verify-reset-otp")
+def api_auth_verify_reset_otp() -> tuple[Response, int] | Response:
+    allowed, retry = AUTH_STORE.check_rate_limit(f"verify_reset_otp:{_client_ip()}", max_requests=15, window_seconds=300)
+    if not allowed:
+        return jsonify({"error": f"Too many attempts. Try again in {retry}s."}), 429
+
+    body = request.get_json(silent=True) or {}
+    if not isinstance(body, dict):
+        return jsonify({"error": "Invalid JSON request body."}), 400
+    email = str(body.get("email") or "").strip().lower()
+    otp = str(body.get("otp") or "").strip()
+    if not email or "@" not in email:
+        return jsonify({"field": "email", "error": "Enter a valid email address."}), 400
+
+    ok, err = AUTH_STORE.verify_otp(email, "reset_password", otp)
+    if not ok:
+        return jsonify({"field": "otp", "error": err or "Invalid or expired reset code."}), 400
+
+    token = AUTH_STORE.create_reset_token(email)
+    return jsonify({"ok": True, "reset_token": token})
+
+
+@app.post("/api/auth/reset-password")
+def api_auth_reset_password() -> tuple[Response, int] | Response:
+    allowed, retry = AUTH_STORE.check_rate_limit(f"reset_pw:{_client_ip()}", max_requests=10, window_seconds=300)
+    if not allowed:
+        return jsonify({"error": f"Too many reset attempts. Try again in {retry}s."}), 429
+
+    body = request.get_json(silent=True) or {}
+    if not isinstance(body, dict):
+        return jsonify({"error": "Invalid JSON request body."}), 400
+    token = str(body.get("token") or "").strip()
+    new_password = str(body.get("new_password") or "")
+    if not token:
+        return jsonify({"field": "token", "error": "Reset token is required."}), 400
+    pw_err = validate_password_strength(new_password)
+    if pw_err:
+        return jsonify({"field": "new_password", "error": pw_err}), 400
+
+    email, err = AUTH_STORE.consume_reset_token_and_set_password(token, new_password)
+    if err or not email:
+        return jsonify({"error": err or "Reset token is invalid or has expired."}), 400
+
+    if smtp_is_configured():
+        send_password_changed_email(email)
+
+    return jsonify({"ok": True, "message": "Password has been reset. You can now sign in."})
+
+
+@app.get("/api/auth/oauth/providers")
+def api_auth_oauth_providers() -> Response:
+    return jsonify({"providers": provider_status()})
+
+
+@app.get("/api/auth/oauth/<provider>/start")
+def api_auth_oauth_start(provider: str) -> Response:
+    if provider not in SUPPORTED_PROVIDERS:
+        return redirect(f"{FRONTEND_URL}/login?oauth_error={quote('Unsupported OAuth provider.')}")
+
+    statuses = provider_status()
+    if not statuses.get(provider):
+        return redirect(
+            f"{FRONTEND_URL}/login?oauth_error={quote(f'{provider.title()} OAuth is not configured on this server. Set its credentials in .env.')}"
+        )
+
+    state = secrets.token_urlsafe(24)
+    nonce = secrets.token_urlsafe(24)
+    verifier, challenge = generate_pkce_pair()
+    raw_next = request.args.get("next", "/overview")
+    next_path = raw_next if is_safe_redirect_path(raw_next) else "/overview"
+
+    session["oauth_state"] = {
+        "provider": provider,
+        "state": state,
+        "nonce": nonce,
+        "code_verifier": verifier,
+        "next": next_path,
+    }
+    callback_url = build_callback_url(provider, BACKEND_URL or request.host_url)
+    auth_url = build_authorize_url(provider, state, challenge, callback_url, nonce=nonce)
+    return redirect(auth_url)
+
+
+@app.route("/api/auth/oauth/<provider>/callback", methods=["GET", "POST"])
+def api_auth_oauth_callback(provider: str) -> Response:
+    if provider not in SUPPORTED_PROVIDERS:
+        return redirect(f"{FRONTEND_URL}/login?oauth_error={quote('Unsupported OAuth provider.')}")
+
+    params = request.form if request.method == "POST" else request.args
+    if params.get("error"):
+        err_msg = params.get("error_description") or params.get("error") or "Sign-in was cancelled."
+        return redirect(f"{FRONTEND_URL}/login?oauth_error={quote(str(err_msg))}")
+
+    saved = session.pop("oauth_state", None)
+    returned_state = params.get("state")
+    code = params.get("code")
+    if not saved or saved.get("provider") != provider or not returned_state or returned_state != saved.get("state"):
+        return redirect(f"{FRONTEND_URL}/login?oauth_error={quote('Invalid or expired OAuth state. Please try again.')}")
+    if not code:
+        return redirect(f"{FRONTEND_URL}/login?oauth_error={quote('Missing authorization code from provider.')}")
+
+    callback_url = build_callback_url(provider, BACKEND_URL or request.host_url)
+    try:
+        identity = exchange_code_for_identity(
+            provider=provider,
+            code=str(code),
+            code_verifier=str(saved.get("code_verifier", "")),
+            callback_url=callback_url,
+            apple_user_json=params.get("user"),
+            expected_nonce=str(saved.get("nonce", "")),
+        )
+        user_row, is_new, link_err = AUTH_STORE.upsert_oauth_user(
+            provider=identity.provider,
+            provider_user_id=identity.provider_user_id,
+            email=identity.email,
+            name=identity.name,
+            email_verified=identity.email_verified,
+        )
+        if link_err or not user_row:
+            return redirect(f"{FRONTEND_URL}/login?oauth_error={quote(link_err or 'Unable to complete OAuth sign-in.')}")
+
+        if is_new and identity.email and smtp_is_configured():
+            send_welcome_email(identity.email, user_row["name"])
+
+        _establish_session(user_row, remember_me=True)
+        raw_next = saved.get("next") or "/overview"
+        next_path = raw_next if is_safe_redirect_path(raw_next) else "/overview"
+        return redirect(f"{FRONTEND_URL}{next_path}")
+    except Exception as exc:
+        return redirect(f"{FRONTEND_URL}/login?oauth_error={quote(str(exc))}")
 
 
 @app.post("/api/verify-ledger")
 def api_verify_ledger() -> tuple[Response, int] | Response:
-    if not session.get("user"):
+    if not _current_user():
         return jsonify({"error": "Authentication required."}), 401
+    csrf_err = _verify_csrf()
+    if csrf_err:
+        return csrf_err
     if not LEDGER_PATH.exists():
         return jsonify({"valid": False, "entries_checked": 0, "head_hash": "", "error": "Ledger file not found."})
     res = verify_ledger(LEDGER_PATH)
@@ -552,8 +919,11 @@ def _run_pipeline_worker(job_id: str, cmd: list[str]) -> None:
 
 @app.post("/api/pipeline/run")
 def api_run_pipeline() -> tuple[Response, int] | Response:
-    if not session.get("user"):
+    if not _current_user():
         return jsonify({"error": "Authentication required."}), 401
+    csrf_err = _verify_csrf()
+    if csrf_err:
+        return csrf_err
     body = request.get_json(silent=True) or {}
     if not isinstance(body, dict):
         return jsonify({"error": "Invalid JSON request body."}), 400
@@ -614,7 +984,9 @@ def api_run_pipeline() -> tuple[Response, int] | Response:
 
 
 @app.get("/api/pipeline/status")
-def api_pipeline_status() -> Response:
+def api_pipeline_status() -> tuple[Response, int] | Response:
+    if not _current_user():
+        return jsonify({"error": "Authentication required."}), 401
     with _PIPELINE_LOCK:
         state = dict(_PIPELINE_STATE)
     state["pipeline_stages"] = _load_json(VALIDATION_DIR / "pipeline_status.json") or dict(DEFAULT_PIPELINE_STAGES)
@@ -623,6 +995,8 @@ def api_pipeline_status() -> Response:
 
 @app.get("/api/tasks/<task_id>/zip")
 def api_download_task_zip(task_id: str) -> tuple[Response, int] | Response:
+    if not _current_user():
+        return jsonify({"error": "Authentication required."}), 401
     if "/" in task_id or "\\" in task_id or ".." in task_id:
         return jsonify({"error": "Invalid task_id"}), 400
     tdir = TASKS_DIR / task_id
@@ -638,6 +1012,8 @@ def api_download_task_zip(task_id: str) -> tuple[Response, int] | Response:
 
 @app.get("/api/reports/report.json")
 def api_download_report_json() -> tuple[Response, int] | Response:
+    if not _current_user():
+        return jsonify({"error": "Authentication required."}), 401
     path = VALIDATION_DIR / "report.json"
     if not path.exists():
         return jsonify({"error": "report.json not found"}), 404
@@ -650,6 +1026,8 @@ def api_download_report_json() -> tuple[Response, int] | Response:
 
 @app.get("/api/reports/REPORT.md")
 def api_download_report_md() -> tuple[Response, int] | Response:
+    if not _current_user():
+        return jsonify({"error": "Authentication required."}), 401
     path = VALIDATION_DIR / "REPORT.md"
     if not path.exists():
         return jsonify({"error": "REPORT.md not found"}), 404
@@ -661,4 +1039,17 @@ def api_download_report_md() -> tuple[Response, int] | Response:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] == "bootstrap-admin":
+        import getpass
+
+        email = input("Admin email: ").strip().lower()
+        name = input("Admin name [ProofForge Admin]: ").strip() or "ProofForge Admin"
+        pw = getpass.getpass("Admin password (min 12 chars, upper/lower/digit/special): ")
+        err = validate_password_strength(pw)
+        if err:
+            print(f"Error: {err}", file=sys.stderr)
+            sys.exit(1)
+        AUTH_STORE.ensure_seed_user(email, name, pw)
+        print(f"Bootstrapped admin user: {email}")
+        sys.exit(0)
     app.run(host="127.0.0.1", port=5000, debug=False)

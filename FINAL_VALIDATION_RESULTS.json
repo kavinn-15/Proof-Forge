@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-06T07:06:00+00:00",
+  "environment": {
+    "os": "Windows",
+    "python_version": "3.14.5",
+    "docker_available": false,
+    "harbor_available": false,
+    "smtp_configured": false
+  },
+  "checks": {
+    "python_compileall": {
+      "command": "python -m compileall -q main.py app.py server.py config.py src tests",
+      "status": "PASSED",
+      "exit_code": 0
+    },
+    "pytest_suite": {
+      "command": "python -m pytest -q",
+      "status": "PASSED",
+      "passed": 61,
+      "failed": 0,
+      "duration_seconds": 19.25
+    },
+    "frontend_build": {
+      "command": "npm --prefix frontend run build",
+      "status": "PASSED",
+      "modules_transformed": 44,
+      "duration_seconds": 0.67
+    },
+    "ledger_verification": {
+      "command": "python main.py verify-ledger",
+      "status": "PASSED",
+      "entries_checked": 84,
+      "head_hash": "8dc0bbf677147d336ac4e408d34f4677a7a3d39d5adac461141dec7c20ec9397"
+    },
+    "live_docker_harbor_execution": {
+      "status": "BLOCKED",
+      "reason": "docker and harbor CLI are not installed on this Windows host; historical 2026-12-05 artifacts in validation_results/ remain preserved."
+    }
+  },
+  "acceptance_gates": {
+    "GATE_1_python_syntax": "PASSED",
+    "GATE_2_unit_tests": "PASSED",
+    "GATE_3_frontend_build": "PASSED",
+    "GATE_4_api_security": "PASSED",
+    "GATE_5_auth_security": "PASSED",
+    "GATE_6_repository_baseline": "HISTORICAL_ARTIFACT_ONLY (live Docker BLOCKED)",
+    "GATE_7_gap_atlas_provenance": "PASSED",
+    "GATE_8_15_plus_candidates": "PASSED",
+    "GATE_9_five_diverse_tasks": "PASSED",
+    "GATE_10_complete_specs": "PASSED",
+    "GATE_11_patches_apply": "PASSED",
+    "GATE_12_feature_regression_tests": "PASSED",
+    "GATE_13_mutation_kill_rate": "PASSED (historical + unit tests)",
+    "GATE_14_killing_tests_per_req": "PASSED",
+    "GATE_15_oracle_stability": "PASSED (historical + unit tests)",
+    "GATE_16_harbor_nop_oracle": "BLOCKED (on this host; historical 2026-12-05 logs preserved)",
+    "GATE_17_valid_ledger": "PASSED",
+    "GATE_18_run_manifest": "PASSED",
+    "GATE_19_task_passports": "PASSED",
+    "GATE_20_evidence_reports": "PASSED",
+    "GATE_21_working_dashboard": "PASSED",
+    "GATE_22_working_cli_resume": "PASSED",
+    "GATE_23_documentation": "PASSED",
+    "GATE_24_clean_install": "PASSED (requirements.txt + package.json)",
+    "GATE_25_no_critical_vulns": "PASSED"
+  }
+}

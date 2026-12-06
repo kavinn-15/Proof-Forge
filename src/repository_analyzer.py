@@ -87,6 +87,43 @@ class RepoIndex:
                     by_base.setdefault(base, []).append((mod.rel_path, cls))
         return {base: items for base, items in by_base.items() if len(items) >= 2}
 
+    def class_lookup(self) -> dict[str, tuple[str, ClassInfo]]:
+        """Map class name (and module.ClassName) to (rel_path, ClassInfo)."""
+        lookup: dict[str, tuple[str, ClassInfo]] = {}
+        for mod in self.modules:
+            for cls in mod.classes:
+                lookup.setdefault(cls.name, (mod.rel_path, cls))
+                lookup[f"{mod.module_name}.{cls.name}"] = (mod.rel_path, cls)
+        return lookup
+
+    def resolve_mro_classes(self, class_name: str) -> list[tuple[str, ClassInfo]]:
+        """Return class and its resolved ancestor ClassInfo objects in C3-like left-to-right order."""
+        lookup = self.class_lookup()
+        visited: set[str] = set()
+        chain: list[tuple[str, ClassInfo]] = []
+
+        def _visit(name: str) -> None:
+            short = name.split(".")[-1]
+            entry = lookup.get(name) or lookup.get(short)
+            if not entry or entry[1].name in visited:
+                return
+            visited.add(entry[1].name)
+            chain.append(entry)
+            for base in entry[1].bases:
+                _visit(base)
+
+        _visit(class_name)
+        return chain
+
+    def resolve_effective_methods(self, class_name: str) -> dict[str, tuple[str, FunctionInfo]]:
+        """Return effective public/dunder methods on class_name, including inherited ones."""
+        effective: dict[str, tuple[str, FunctionInfo]] = {}
+        for _rel, cls in self.resolve_mro_classes(class_name):
+            for method in cls.methods:
+                if method.name not in effective:
+                    effective[method.name] = (cls.name, method)
+        return effective
+
     def to_json(self, output_path: Path | str) -> Path:
         """Persist the AST index to a JSON file."""
         target = Path(output_path)

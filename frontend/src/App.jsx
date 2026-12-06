@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { csrfHeaders, setCsrfToken } from './authSession'
+import Header from './components/Header'
+import Sidebar from './components/Sidebar'
 import Landing from './Landing'
 import Login from './Login'
 import Particles from './Particles'
+import { ForgotPassword, ResetPassword } from './PasswordReset'
 import Profile from './Profile'
+import VerifyEmail from './VerifyEmail'
 import { validateRepoFields } from './repoValidation'
 
 const NAV = [
@@ -131,7 +136,7 @@ function Overview({ d, ledgerStatus, onRefresh }) {
       const res = await fetch('/api/pipeline/run', {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           repo_url: repoUrl.trim(),
           ref: ref.trim() || null,
@@ -152,7 +157,7 @@ function Overview({ d, ledgerStatus, onRefresh }) {
       setRunResult({ running: true, job_id: startData.job_id, repo_url: startData.repo_url, ref: startData.ref })
       const poll = async () => {
         try {
-          const sRes = await fetch('/api/pipeline/status')
+          const sRes = await fetch('/api/pipeline/status', { credentials: 'include' })
           const sData = await sRes.json()
           setRunResult(sData)
           if (sData.running) {
@@ -223,7 +228,7 @@ function Overview({ d, ledgerStatus, onRefresh }) {
       )}
 
       {!SAMPLE && (
-        <section className="card">
+        <section className="card" id="pipeline-control">
           <form onSubmit={startPipeline} noValidate>
             <header>
               <h3>Pipeline Control</h3>
@@ -959,6 +964,128 @@ function Reports({ d }) {
   )
 }
 
+function UpgradePage({ user, onNavigate }) {
+  return (
+    <>
+      <div className="pf-section-head">
+        <h2>ProofForge Plans & Editions</h2>
+      </div>
+      <section className="card">
+        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+          <div>
+            <h3>Current Plan: {user?.plan || 'Free (Local Edition)'}</h3>
+            <p className="mut" style={{ margin: '4px 0 0', fontSize: 13.5 }}>
+              You are running the self-hosted ProofForge pipeline with full local access to AST analysis, gap mining,
+              mutation testing, Harbor validation, and the SHA-256 evidence ledger.
+            </p>
+          </div>
+          <span className="pill ok">ACTIVE</span>
+        </div>
+        <div className="pf-alert info" style={{ marginTop: 12 }}>
+          Hosted team billing and paid subscription tiers are not enabled on this local ProofForge server. No
+          subscription charge or external checkout is active.
+        </div>
+        <div className="row" style={{ marginTop: 16 }}>
+          <button type="button" className="btn" onClick={() => onNavigate('/overview')}>
+            Back to Overview
+          </button>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function PersonalizationPage({ theme, onToggleTheme, sidebarCollapsed, onToggleSidebar }) {
+  return (
+    <>
+      <div className="pf-section-head">
+        <h2>Personalization</h2>
+      </div>
+      <div className="pf-settings-grid">
+        <section className="card">
+          <h3>Appearance</h3>
+          <p className="mut" style={{ margin: '0 0 14px', fontSize: 13 }}>
+            Choose your preferred dashboard color theme. Saved locally in your browser.
+          </p>
+          <div className="row">
+            <button
+              type="button"
+              className={'btn' + (theme === 'dark' ? '' : ' ghost')}
+              onClick={() => theme !== 'dark' && onToggleTheme()}
+            >
+              Dark (#0D0F12)
+            </button>
+            <button
+              type="button"
+              className={'btn' + (theme === 'light' ? '' : ' ghost')}
+              onClick={() => theme !== 'light' && onToggleTheme()}
+            >
+              Light
+            </button>
+          </div>
+        </section>
+
+        <section className="card">
+          <h3>Sidebar Layout</h3>
+          <p className="mut" style={{ margin: '0 0 14px', fontSize: 13 }}>
+            Control whether the left navigation rail is expanded or compact on desktop.
+          </p>
+          <div className="row">
+            <button
+              type="button"
+              className={'btn' + (!sidebarCollapsed ? '' : ' ghost')}
+              onClick={() => sidebarCollapsed && onToggleSidebar()}
+            >
+              Expanded Sidebar
+            </button>
+            <button
+              type="button"
+              className={'btn' + (sidebarCollapsed ? '' : ' ghost')}
+              onClick={() => !sidebarCollapsed && onToggleSidebar()}
+            >
+              Compact Icon Rail
+            </button>
+          </div>
+        </section>
+      </div>
+    </>
+  )
+}
+
+function HelpPage({ onNavigate }) {
+  return (
+    <>
+      <div className="pf-section-head">
+        <h2>Help & Documentation</h2>
+      </div>
+      <section className="card">
+        <h3>Pipeline CLI Reference</h3>
+        <p className="mut" style={{ margin: '0 0 10px', fontSize: 13 }}>
+          Run the ProofForge pipeline, baseline checks, or ledger verification directly from the workspace root:
+        </p>
+        <pre>{`python main.py run\npython main.py run --resume --task 1\npython main.py baseline\npython main.py verify-ledger\npython -m pytest -v`}</pre>
+      </section>
+      <section className="card">
+        <h3>Environment & Harbor Prerequisites</h3>
+        <p className="mut" style={{ margin: '0 0 10px', fontSize: 13 }}>
+          Ensure <code className="mono">.env</code> contains <code className="mono">OPENAI_API_KEY</code> or{' '}
+          <code className="mono">GEMINI_API_KEY</code>, Docker is running for Harbor <code className="mono">0.25.x</code>{' '}
+          NOP/Oracle validation, and optional <code className="mono">SMTP_*</code> variables are set if password reset
+          emails are needed.
+        </p>
+        <div className="row">
+          <button type="button" className="btn ghost" onClick={() => onNavigate('/reports')}>
+            View Reports & Downloads
+          </button>
+          <button type="button" className="btn ghost" onClick={() => onNavigate('/ledger')}>
+            Inspect Evidence Ledger
+          </button>
+        </div>
+      </section>
+    </>
+  )
+}
+
 function routeFromLocation() {
   const path = location.pathname.replace(/^\/+|\/+$/g, '')
   if (path) return path
@@ -969,9 +1096,33 @@ function routeFromLocation() {
 export default function App() {
   const [pageKey, setPageKey] = useState(routeFromLocation)
   const [nextPath, setNextPath] = useState('/overview')
-  const [user, setUser] = useState(SAMPLE ? { email: 'sample@proofforge.local', name: 'Sample User' } : undefined)
+  const [pendingVerifyEmail, setPendingVerifyEmail] = useState('')
+  const [pendingEmailConfigured, setPendingEmailConfigured] = useState(true)
+  const [user, setUser] = useState(SAMPLE ? { email: 'sample@proofforge.local', name: 'Sample User', plan: 'Free' } : undefined)
   const [data, setData] = useState(null)
   const [ledgerBad, setLedgerBad] = useState(null)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('pf-theme') === 'light' ? 'light' : 'dark'
+    } catch {
+      return 'dark'
+    }
+  })
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try {
+      localStorage.setItem('pf-theme', theme)
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }, [])
 
   const navigate = useCallback((to) => {
     const clean = to === '/' ? '/' : `/${to.replace(/^\/+/, '')}`
@@ -980,8 +1131,19 @@ export default function App() {
       history.pushState({}, '', clean + (SAMPLE ? '?sample=1' : ''))
     }
     setPageKey(nextKey)
+    setMobileMenuOpen(false)
     window.scrollTo(0, 0)
   }, [])
+
+  const handleNewAnalysis = useCallback(() => {
+    navigate('/overview')
+    setTimeout(() => {
+      const el = document.getElementById('pipeline-control')
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const input = document.getElementById('ov-repo-url')
+      if (input) input.focus({ preventScroll: true })
+    }, 60)
+  }, [navigate])
 
   const requireLogin = useCallback(
     (returnTo = '/overview') => {
@@ -993,11 +1155,17 @@ export default function App() {
 
   const handleLogout = useCallback(async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+        headers: csrfHeaders(),
+      })
     } catch {
       // ignore network errors on logout
     }
+    setCsrfToken('')
     setUser(null)
+    setData(null)
     navigate('/')
   }, [navigate])
 
@@ -1005,8 +1173,14 @@ export default function App() {
     if (SAMPLE) return
     fetch('/api/auth/me', { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : { authenticated: false, user: null }))
-      .then((res) => setUser(res.authenticated ? res.user : null))
-      .catch(() => setUser(null))
+      .then((res) => {
+        setCsrfToken(res.csrf_token || '')
+        setUser(res.authenticated ? res.user : null)
+      })
+      .catch(() => {
+        setCsrfToken('')
+        setUser(null)
+      })
   }, [])
 
   useEffect(() => {
@@ -1032,23 +1206,21 @@ export default function App() {
       }
       return
     }
+    if (!user) {
+      setData(null)
+      return
+    }
     try {
-      const res = await fetch('/api/dashboard')
+      const res = await fetch('/api/dashboard', { credentials: 'include' })
       if (res.ok) {
         setData(await res.json())
         return
       }
     } catch {
-      // fall through to static fallback
+      // fall through
     }
-    try {
-      const res = await fetch('/data/pipeline.json')
-      if (res.ok) setData(await res.json())
-      else setData(null)
-    } catch {
-      setData(null)
-    }
-  }, [])
+    setData(null)
+  }, [user])
 
   useEffect(() => {
     loadData()
@@ -1057,7 +1229,11 @@ export default function App() {
   const handleVerifyLedger = useCallback(async () => {
     if (!SAMPLE) {
       try {
-        const res = await fetch('/api/verify-ledger', { method: 'POST', credentials: 'include' })
+        const res = await fetch('/api/verify-ledger', {
+          method: 'POST',
+          credentials: 'include',
+          headers: csrfHeaders(),
+        })
         if (res.ok) {
           const ver = await res.json()
           setData((prev) => (prev ? { ...prev, ledger_verification: ver } : prev))
@@ -1097,6 +1273,24 @@ export default function App() {
         onLogout={handleLogout}
       />
     ),
+    settings: (
+      <Profile
+        user={user}
+        data={data}
+        onUpdateUser={setUser}
+        onLogout={handleLogout}
+      />
+    ),
+    upgrade: <UpgradePage user={user} onNavigate={navigate} />,
+    personalization: (
+      <PersonalizationPage
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        sidebarCollapsed={sidebarCollapsed}
+        onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
+      />
+    ),
+    help: <HelpPage onNavigate={navigate} />,
   }
 
   if (pageKey === 'landing') {
@@ -1120,20 +1314,47 @@ export default function App() {
     )
   }
 
-  if (pageKey === 'login') {
+  if (pageKey === 'login' || pageKey === 'register') {
     return (
       <Login
+        initialMode={pageKey === 'register' ? 'register' : 'login'}
         nextPath={nextPath}
         onLogin={(u) => setUser(u)}
+        onNeedsVerification={(em, configured) => {
+          setPendingVerifyEmail(em)
+          setPendingEmailConfigured(configured)
+        }}
         onNavigate={navigate}
       />
     )
   }
 
+  if (pageKey === 'verify-email') {
+    return (
+      <VerifyEmail
+        email={pendingVerifyEmail}
+        emailConfigured={pendingEmailConfigured}
+        onVerified={(u) => setUser(u)}
+        onNavigate={navigate}
+      />
+    )
+  }
+
+  if (pageKey === 'forgot-password') {
+    return <ForgotPassword onNavigate={navigate} />
+  }
+
+  if (pageKey === 'reset-password') {
+    return <ResetPassword onNavigate={navigate} />
+  }
+
   if (!SAMPLE && user === undefined) {
     return (
-      <div className="lp" style={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}>
-        <span className="mono mut">Checking session…</span>
+      <div className="pf-auth-page" style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <div className="row">
+          <span className="pf-spinner" aria-hidden="true" />
+          <span className="mono mut">Checking session…</span>
+        </div>
       </div>
     )
   }
@@ -1141,44 +1362,69 @@ export default function App() {
   if (!SAMPLE && !user) {
     return (
       <Login
+        initialMode="login"
         nextPath={'/' + pageKey}
         onLogin={(u) => setUser(u)}
+        onNeedsVerification={(em, configured) => {
+          setPendingVerifyEmail(em)
+          setPendingEmailConfigured(configured)
+        }}
         onNavigate={navigate}
       />
     )
   }
 
+  const extraTitles = {
+    settings: 'Settings',
+    upgrade: 'Plans & Editions',
+    personalization: 'Personalization',
+    help: 'Help & Documentation',
+  }
+  const activeNav = NAV.find(([k]) => k === pageKey)
+  const headerTitle = activeNav ? activeNav[1] : extraTitles[pageKey] || NAV[0][1]
+  const shellClass =
+    'pf-shell' +
+    (sidebarCollapsed ? ' is-collapsed' : '') +
+    (mobileMenuOpen ? ' is-mobile-open' : '')
+
   return (
-    <div className="app">
-      <nav>
-        <div className="logo">
-          PROOF<span>FORGE</span>
-        </div>
-        {NAV.map(([k, n]) => (
-          <a
-            key={k}
-            href={'/' + k}
-            className={pageKey === k ? 'on' : ''}
-            onClick={(e) => {
-              e.preventDefault()
-              navigate('/' + k)
-            }}
-          >
-            {n}
-          </a>
-        ))}
-        {!SAMPLE && user && (
-          <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--line)' }}>
-            <div className="mono mut" style={{ fontSize: 11, marginBottom: 8, wordBreak: 'break-all' }}>
-              {user.email}
-            </div>
-            <button type="button" className="btn ghost" style={{ width: '100%' }} onClick={handleLogout}>
-              Sign Out
-            </button>
-          </div>
-        )}
-      </nav>
-      <main>{pages[pageKey] || pages.overview}</main>
+    <div className={shellClass}>
+      <Sidebar
+        navItems={NAV}
+        pageKey={pageKey}
+        user={user}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        onNavigate={navigate}
+        onNewAnalysis={handleNewAnalysis}
+        onLogout={handleLogout}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        isSample={SAMPLE}
+      />
+
+      <div
+        className="pf-backdrop"
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+
+      <div className="pf-workspace">
+        <Header
+          title={headerTitle}
+          repo={data?.summary?.repo}
+          baseTag={data?.summary?.base_tag}
+          user={user}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onNavigate={navigate}
+          onLogout={handleLogout}
+          isSample={SAMPLE}
+        />
+
+        <main className="pf-main">{pages[pageKey] || pages.overview}</main>
+      </div>
+
       {SAMPLE && <div className="sample">SAMPLE DATA — UI preview only</div>}
     </div>
   )

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { csrfHeaders, validatePasswordStrength } from './authSession'
+import { EyeIcon, EyeOffIcon, LogOutIcon } from './components/Icons'
 
 export default function Profile({ user, data, onUpdateUser, onLogout }) {
   const [name, setName] = useState(user?.name || '')
@@ -9,6 +11,7 @@ export default function Profile({ user, data, onUpdateUser, onLogout }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPw, setShowPw] = useState(false)
   const [pwMsg, setPwMsg] = useState(null)
   const [pwErr, setPwErr] = useState(null)
   const [savingPw, setSavingPw] = useState(false)
@@ -30,7 +33,7 @@ export default function Profile({ user, data, onUpdateUser, onLogout }) {
       const res = await fetch('/api/auth/profile', {
         method: 'PATCH',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ name: name.trim() }),
       })
       const payload = await res.json().catch(() => ({}))
@@ -55,8 +58,9 @@ export default function Profile({ user, data, onUpdateUser, onLogout }) {
       setPwErr('Current password is required.')
       return
     }
-    if (newPassword.length < 6) {
-      setPwErr('New password must be at least 6 characters.')
+    const pwErrMsg = validatePasswordStrength(newPassword)
+    if (pwErrMsg) {
+      setPwErr(pwErrMsg)
       return
     }
     if (newPassword !== confirmPassword) {
@@ -68,7 +72,7 @@ export default function Profile({ user, data, onUpdateUser, onLogout }) {
       const res = await fetch('/api/auth/profile', {
         method: 'PATCH',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           current_password: currentPassword,
           new_password: newPassword,
@@ -95,7 +99,9 @@ export default function Profile({ user, data, onUpdateUser, onLogout }) {
 
   return (
     <>
-      <h2>Profile</h2>
+      <div className="pf-section-head">
+        <h2>Profile & Account Settings</h2>
+      </div>
 
       <div className="stats">
         <div className="stat">
@@ -104,11 +110,11 @@ export default function Profile({ user, data, onUpdateUser, onLogout }) {
         </div>
         <div className="stat">
           <small>Email</small>
-          <strong style={{ fontSize: 16, wordBreak: 'break-all' }}>{user?.email || '—'}</strong>
+          <strong style={{ fontSize: 15, wordBreak: 'break-all' }}>{user?.email || '—'}</strong>
         </div>
         <div className="stat">
           <small>Active Repository</small>
-          <strong style={{ fontSize: 16 }}>{data?.summary?.repo || 'pallets/click'}</strong>
+          <strong style={{ fontSize: 15 }}>{data?.summary?.repo || 'pallets/click'}</strong>
         </div>
         <div className="stat">
           <small>Tasks / Ledger</small>
@@ -118,85 +124,113 @@ export default function Profile({ user, data, onUpdateUser, onLogout }) {
         </div>
       </div>
 
-      <section className="card">
-        <h3>Account Details</h3>
-        <form onSubmit={handleSaveName} noValidate style={{ maxWidth: 440, marginTop: 12 }}>
-          <div className="lp-field" style={{ marginBottom: 12 }}>
-            <label htmlFor="prof-email">Email</label>
-            <input id="prof-email" type="email" value={user?.email || ''} disabled />
-          </div>
-          <div className="lp-field" style={{ marginBottom: 12 }}>
-            <label htmlFor="prof-name">Display Name</label>
-            <input
-              id="prof-name"
-              type="text"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-                if (nameErr) setNameErr(null)
-              }}
-            />
-            {nameErr && <span className="lp-err">{nameErr}</span>}
-          </div>
-          <div className="row">
-            <button className="btn" type="submit" disabled={savingName}>
-              {savingName ? 'Saving…' : 'Save Name'}
-            </button>
-            {nameMsg && <span className="ok">{nameMsg}</span>}
-          </div>
-        </form>
-      </section>
+      <div className="pf-settings-grid">
+        <section className="card">
+          <h3>Personal & Email Information</h3>
+          <p className="mut" style={{ margin: '0 0 16px', fontSize: 13 }}>
+            Manage your display name and view your registered account email.
+          </p>
+          <form className="pf-auth-form" onSubmit={handleSaveName} noValidate>
+            <div className="pf-field">
+              <label htmlFor="prof-email">Email address</label>
+              <input id="prof-email" className="pf-input" type="email" value={user?.email || ''} disabled />
+            </div>
+            <div className="pf-field">
+              <label htmlFor="prof-name">Display name</label>
+              <input
+                id="prof-name"
+                className={'pf-input' + (nameErr ? ' err' : '')}
+                type="text"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  if (nameErr) setNameErr(null)
+                }}
+              />
+              {nameErr && <span className="pf-err">{nameErr}</span>}
+            </div>
+            {nameMsg && <div className="pf-alert success">{nameMsg}</div>}
+            <div>
+              <button className="btn" type="submit" disabled={savingName}>
+                {savingName && <span className="pf-spinner" aria-hidden="true" />}
+                {savingName ? 'Saving…' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        </section>
 
-      <section className="card">
-        <h3>Change Password</h3>
-        <form onSubmit={handleChangePassword} noValidate style={{ maxWidth: 440, marginTop: 12 }}>
-          <div className="lp-field" style={{ marginBottom: 12 }}>
-            <label htmlFor="prof-cur-pw">Current Password</label>
-            <input
-              id="prof-cur-pw"
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-            />
-          </div>
-          <div className="lp-field" style={{ marginBottom: 12 }}>
-            <label htmlFor="prof-new-pw">New Password</label>
-            <input
-              id="prof-new-pw"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-          </div>
-          <div className="lp-field" style={{ marginBottom: 12 }}>
-            <label htmlFor="prof-conf-pw">Confirm New Password</label>
-            <input
-              id="prof-conf-pw"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
-          </div>
-          {pwErr && <div className="lp-err" style={{ marginBottom: 10 }}>{pwErr}</div>}
-          <div className="row">
-            <button className="btn" type="submit" disabled={savingPw}>
-              {savingPw ? 'Updating…' : 'Update Password'}
-            </button>
-            {pwMsg && <span className="ok">{pwMsg}</span>}
-          </div>
-        </form>
-      </section>
+        <section className="card">
+          <h3>Password & Security</h3>
+          <p className="mut" style={{ margin: '0 0 16px', fontSize: 13 }}>
+            Update your password using your current credentials.
+          </p>
+          <form className="pf-auth-form" onSubmit={handleChangePassword} noValidate>
+            <div className="pf-field">
+              <label htmlFor="prof-cur-pw">Current password</label>
+              <div className="pf-input-wrap">
+                <input
+                  id="prof-cur-pw"
+                  className="pf-input"
+                  type={showPw ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="pf-eye-btn"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label={showPw ? 'Hide passwords' : 'Show passwords'}
+                >
+                  {showPw ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+                </button>
+              </div>
+            </div>
+            <div className="pf-field">
+              <label htmlFor="prof-new-pw">New password</label>
+              <input
+                id="prof-new-pw"
+                className="pf-input"
+                type={showPw ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
+            <div className="pf-field">
+              <label htmlFor="prof-conf-pw">Confirm new password</label>
+              <input
+                id="prof-conf-pw"
+                className="pf-input"
+                type={showPw ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+            {pwErr && <div className="pf-alert error">{pwErr}</div>}
+            {pwMsg && <div className="pf-alert success">{pwMsg}</div>}
+            <div>
+              <button className="btn" type="submit" disabled={savingPw}>
+                {savingPw && <span className="pf-spinner" aria-hidden="true" />}
+                {savingPw ? 'Updating…' : 'Update Password'}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
 
       {onLogout && (
         <section className="card">
           <header>
             <div>
-              <h3>Session</h3>
+              <h3>Session Management</h3>
               <p className="mut" style={{ margin: '4px 0 0', fontSize: 13 }}>
-                Signed in as <code className="mono">{user?.email}</code>
+                Authenticated via secure HttpOnly session cookie as <code className="mono">{user?.email}</code>.
               </p>
             </div>
-            <button type="button" className="btn ghost" onClick={onLogout}>
+            <button type="button" className="btn danger" onClick={onLogout}>
+              <LogOutIcon size={15} />
               Sign Out
             </button>
           </header>

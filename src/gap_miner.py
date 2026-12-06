@@ -25,6 +25,9 @@ class GapEvidence:
     symbol: str
     reason: str
     snippet: str = ""
+    why_missing: str = ""
+    inheritance_analysis: str = ""
+    confidence: float = 0.75
 
 
 class GapMiner:
@@ -39,15 +42,27 @@ class GapMiner:
         groups = self.index.sibling_class_groups()
         for base_name, siblings in sorted(groups.items()):
             method_sets: dict[str, set[str]] = {}
+            effective_maps: dict[str, dict[str, tuple[str, object]]] = {}
             init_params: dict[str, set[str]] = {}
+            init_forwarding: set[str] = set()
+
             for rel_path, cls in siblings:
+                key = f"{rel_path}:{cls.name}"
+                effective = self.index.resolve_effective_methods(cls.name)
+                effective_maps[key] = effective
                 public_methods = {
-                    m.name for m in cls.methods if not (m.name.startswith("__") and m.name.endswith("__"))
+                    name
+                    for name in effective
+                    if not (name.startswith("__") and name.endswith("__"))
                 }
-                method_sets[f"{rel_path}:{cls.name}"] = public_methods
-                init_m = next((m for m in cls.methods if m.name == "__init__"), None)
-                if init_m is not None:
-                    init_params[f"{rel_path}:{cls.name}"] = {
+                method_sets[key] = public_methods
+
+                init_entry = effective.get("__init__")
+                if init_entry is not None:
+                    _owner, init_m = init_entry
+                    if any(p.startswith("*") for p in init_m.params):
+                        init_forwarding.add(key)
+                    init_params[key] = {
                         p for p in init_m.params if p not in {"self", "cls", "*args", "**kwargs"}
                     }
 
@@ -57,6 +72,7 @@ class GapMiner:
                 missing_methods = sorted(all_methods - method_sets[key])
                 if missing_methods and len(method_sets) > 1:
                     sample = ", ".join(missing_methods[:4])
+                    mro_names = [c.name for _r, c in self.index.resolve_mro_classes(cls.name)]
                     evidence.append(
                         GapEvidence(
                             evidence_id=f"asym-method-{cls.name}-{cls.lineno}",
@@ -68,18 +84,57 @@ class GapMiner:
                                 f"present on sibling subclasses: {sample}."
                             ),
                             snippet=f"class {cls.name}({base_name})",
+                            why_missing=f"Neither `{cls.name}` nor its resolved ancestors define {sample}.",
+                            inheritance_analysis=f"Resolved MRO: {' -> '.join(mro_names) or cls.name}.",
+                            confidence=0.72,
                         )
                     )
+
+            # Check signature compatibility for overridden methods against base class
+            for rel_path, cls in siblings:
+                key = f"{rel_path}:{cls.name}"
+                base_effective = self.index.resolve_effective_methods(base_name)
+                for m in cls.methods:
+                    if m.name.startswith("__") and m.name.endswith("__"):
+                        continue
+                    base_entry = base_effective.get(m.name)
+                    if not base_entry:
+                        continue
+                    _bowner, bm = base_entry
+                    if any(p.startswith("*") for p in m.params):
+                        continue
+                    base_req = {p for p in bm.params if p not in {"self", "cls"} and not p.startswith("*")}
+                    sub_params = {p for p in m.params if p not in {"self", "cls"}}
+                    dropped = sorted(base_req - sub_params)
+                    if dropped:
+                        evidence.append(
+                            GapEvidence(
+                                evidence_id=f"sig-mismatch-{cls.name}-{m.name}-{m.lineno}",
+                                evidence_type="sibling_asymmetry",
+                                file_line=f"{rel_path}:{m.lineno}",
+                                symbol=f"{cls.name}.{m.name}",
+                                reason=(
+                                    f"Override `{cls.name}.{m.name}` drops base parameter(s) "
+                                    f"{', '.join(dropped)} from `{base_name}.{m.name}`."
+                                ),
+                                snippet=f"def {m.name}({', '.join(m.params)})",
+                                why_missing=f"Incompatible override signature missing {', '.join(dropped)}.",
+                                inheritance_analysis=f"Overrides `{base_name}.{m.name}({', '.join(bm.params)})`.",
+                                confidence=0.80,
+                            )
+                        )
 
             if len(init_params) > 1:
                 all_init = set().union(*init_params.values())
                 for rel_path, cls in siblings:
                     key = f"{rel_path}:{cls.name}"
-                    if key not in init_params:
+                    if key not in init_params or key in init_forwarding:
                         continue
                     missing_params = sorted(all_init - init_params[key])
                     if missing_params:
-                        init_m = next(m for m in cls.methods if m.name == "__init__")
+                        init_m = next((m for m in cls.methods if m.name == "__init__"), None)
+                        if init_m is None:
+                            continue
                         sample = ", ".join(missing_params[:4])
                         evidence.append(
                             GapEvidence(
@@ -92,6 +147,9 @@ class GapMiner:
                                     f"supported by sibling classes: {sample}."
                                 ),
                                 snippet=f"def __init__({', '.join(init_m.params)})",
+                                why_missing=f"`__init__` does not accept or forward {sample}.",
+                                inheritance_analysis=f"Direct `__init__` on `{cls.name}` without `*args`/`**kwargs` forwarding.",
+                                confidence=0.70,
                             )
                         )
         return evidence

@@ -67,3 +67,24 @@ def test_skipped_case() -> None:
         assert path_part.endswith(".py")
         assert int(line_part) >= 1
         assert item.reason.strip()
+
+
+def test_gap_miner_resolves_inherited_methods_without_false_asymmetry(tmp_path: Path) -> None:
+    (tmp_path / "hierarchy.py").write_text(
+        '''class BaseWidget:
+    def render(self, ctx):
+        return "base"
+
+class ChildOverride(BaseWidget):
+    def render(self, ctx):
+        return "override"
+
+class ChildInherit(BaseWidget):
+    pass
+''',
+        encoding="utf-8",
+    )
+    idx = RepositoryAnalyzer(tmp_path).analyze()
+    evidence = GapMiner(idx).mine()
+    asym = [e for e in evidence if e.evidence_type == "sibling_asymmetry" and e.symbol == "ChildInherit"]
+    assert asym == []

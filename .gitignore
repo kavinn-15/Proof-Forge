@@ -8,3 +8,4 @@ venv/
 node_modules/
 frontend/dist/
 validation_results/harbor_runs/
+data/

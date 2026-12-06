@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { csrfHeaders } from './authSession'
 import Particles from './Particles'
 import { validateRepoFields } from './repoValidation'
 import './landing.css'
@@ -52,7 +53,7 @@ export default function Landing({ data, user, onNavigate, onRequireLogin, onRefr
       const res = await fetch('/api/pipeline/run', {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           repo_url: repoUrl.trim(),
           ref: ref.trim() || null,
@@ -85,7 +86,7 @@ export default function Landing({ data, user, onNavigate, onRequireLogin, onRefr
 
       const poll = async () => {
         try {
-          const sRes = await fetch('/api/pipeline/status')
+          const sRes = await fetch('/api/pipeline/status', { credentials: 'include' })
           const sData = await sRes.json()
           setJobState(sData)
           if (sData.running) {

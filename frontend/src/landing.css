@@ -25,7 +25,7 @@
   justify-content: space-between;
   padding: 18px clamp(20px, 5vw, 64px);
   border-bottom: 1px solid var(--line);
-  background: rgba(7, 8, 10, 0.88);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(12px);
 }
 .lp-brand {
@@ -140,7 +140,7 @@
   justify-content: space-between;
   padding: 10px 16px;
   border-bottom: 1px solid var(--line);
-  background: #090b0a;
+  background: var(--bg-elevated, #111419);
   font-size: 12px;
   color: var(--mut);
 }
@@ -156,7 +156,7 @@
   white-space: pre-wrap;
 }
 .diff-add {
-  background: rgba(200, 255, 77, 0.12);
+  background: var(--acc-soft, rgba(16, 163, 127, 0.14));
   color: var(--acc);
 }
 .diff-del {
@@ -307,7 +307,7 @@
   padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #090b0a;
+  background: var(--bg-elevated, #111419);
   font-size: 13px;
 }
 @media (max-width: 640px) {
