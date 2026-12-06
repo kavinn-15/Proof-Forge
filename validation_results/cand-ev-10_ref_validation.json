@@ -1,0 +1,9 @@
+{
+  "feature_id": "cand-ev-10",
+  "task_id": "task_2",
+  "before_passed": false,
+  "after_passed": true,
+  "status": "PASSED",
+  "before_output": "F...                                                                     [100%]\n================================== FAILURES ===================================\n________________ test_cand_ev_10_r1_number_completion_metadata ________________\n\n    @pytest.mark.requirement(\"R1\")\n    def test_cand_ev_10_r1_number_completion_metadata() -> None:\n        \"\"\"Verify R1: _NumberParamTypeBase emits typed completion items with metadata.\"\"\"\n        param = click.Option([\"--port\"])\n        with click.Context(click.Command(\"srv\")) as ctx:\n            ranged = click.IntRange(1, 65535)\n>           meta = ranged.get_completion_metadata()\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           AttributeError: 'IntRange' object has no attribute 'get_completion_metadata'\n\ntest_cand_ev_10.py:18: AttributeError\n=========================== short test summary info ===========================\nFAILED test_cand_ev_10.py::test_cand_ev_10_r1_number_completion_metadata - At...\n1 failed, 3 passed in 2.80s",
+  "after_output": "....                                                                     [100%]\n4 passed in 2.47s"
+}

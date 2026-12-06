@@ -1,0 +1,39 @@
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..1bcc75a 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -79,10 +79,33 @@ class UsageError(ClickException):
+     ctx: Context | None
+     cmd: t.Final[Command | None]
+ 
+-    def __init__(self, message: str, ctx: Context | None = None) -> None:
++    def __init__(
++        self,
++        message: str,
++        ctx: Context | None = None,
++        sections: cabc.Sequence[tuple[str, str]] | None = None,
++    ) -> None:
+         super().__init__(message)
+         self.ctx = ctx
+         self.cmd = self.ctx.command if self.ctx else None
++        if sections is not None:
++            validated: list[tuple[str, str]] = []
++            for title, body in sections:
++                if not isinstance(title, str) or not title.strip():
++                    raise ValueError("UsageError section title must be a non-empty string.")
++                validated.append((title.strip(), str(body).strip()))
++            self.sections: tuple[tuple[str, str], ...] | None = tuple(validated)
++        else:
++            self.sections = None
++
++    def format_message(self) -> str:
++        base = super().format_message()
++        if not self.sections:
++            return base
++        parts = [base]
++        for title, body in self.sections:
++            parts.append(f"[{title}]\n  {body}" if body else f"[{title}]")
++        return "\n".join(parts)
+ 
+     def show(self, file: t.IO[t.Any] | None = None) -> None:
+         if file is None:

@@ -1,0 +1,5 @@
+[
+  "test_cand_ev_1.py::test_cand_ev_1_r1_usage_error_sections_cli",
+  "test_cand_ev_1.py::test_cand_ev_1_r2_invalid_section_title_rejected",
+  "test_cand_ev_1.py::test_cand_ev_1_r2_property"
+]

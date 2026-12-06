@@ -1,0 +1,306 @@
+{
+  "generated_at": "2026-12-05T16:27:35.128801+00:00",
+  "ledger_valid": true,
+  "ledger_entries": 84,
+  "ledger_head_hash": "8dc0bbf677147d336ac4e408d34f4677a7a3d39d5adac461141dec7c20ec9397",
+  "total_cost_usd": 0.0,
+  "tasks": [
+    {
+      "task_id": "task_1",
+      "feature_id": "cand-ev-1",
+      "title": "Add structured help section layout for UsageError in src/click/exceptions.py",
+      "provenance": [
+        "asym-method-UsageError-68"
+      ],
+      "category": "formatting_help",
+      "modules": [
+        "src/click/exceptions.py",
+        "examples/aliases/aliases.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": 1.0,
+      "flakiness": "0/3 flaky (deterministic)",
+      "nop_reward": 0.0,
+      "nop_ledger_id": "#78:0238daae6468",
+      "oracle_reward": 1.0,
+      "oracle_ledger_id": "#79:ec982d5c95e6",
+      "ref_before_passed": false,
+      "ref_after_passed": true,
+      "ref_validation_status": "PASSED",
+      "mutation_status": "PASSED",
+      "quality_status": "PASSED",
+      "harbor_packaging_status": "PASSED",
+      "nop_status": "PASSED",
+      "oracle_status": "PASSED",
+      "stage_statuses": {
+        "task_generation": "PASSED",
+        "test_generation": "PASSED",
+        "reference_solution_validation": "PASSED",
+        "mutation_testing": "PASSED",
+        "quality_checking": "PASSED",
+        "harbor_packaging": "PASSED",
+        "harbor_nop": "PASSED",
+        "harbor_oracle": "PASSED"
+      },
+      "errors": []
+    },
+    {
+      "task_id": "task_2",
+      "feature_id": "cand-ev-10",
+      "title": "Add shell completion metadata hook for _NumberParamTypeBase in src/click/types.py",
+      "provenance": [
+        "asym-method-_NumberParamTypeBase-593"
+      ],
+      "category": "shell_completion",
+      "modules": [
+        "src/click/types.py",
+        "examples/inout/inout.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": 1.0,
+      "flakiness": "0/3 flaky (deterministic)",
+      "nop_reward": 0.0,
+      "nop_ledger_id": "#80:243a8e56e7a2",
+      "oracle_reward": 1.0,
+      "oracle_ledger_id": "#81:890892ce2823",
+      "ref_before_passed": false,
+      "ref_after_passed": true,
+      "ref_validation_status": "PASSED",
+      "mutation_status": "PASSED",
+      "quality_status": "PASSED",
+      "harbor_packaging_status": "PASSED",
+      "nop_status": "PASSED",
+      "oracle_status": "PASSED",
+      "stage_statuses": {
+        "task_generation": "PASSED",
+        "test_generation": "PASSED",
+        "reference_solution_validation": "PASSED",
+        "mutation_testing": "PASSED",
+        "quality_checking": "PASSED",
+        "harbor_packaging": "PASSED",
+        "harbor_nop": "PASSED",
+        "harbor_oracle": "PASSED"
+      },
+      "errors": []
+    },
+    {
+      "task_id": "task_3",
+      "feature_id": "cand-ev-14",
+      "title": "Add scoped context teardown registry for Argument in src/click/core.py",
+      "provenance": [
+        "asym-method-Argument-3698"
+      ],
+      "category": "context_lifecycle",
+      "modules": [
+        "src/click/core.py",
+        "examples/validation/validation.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": 1.0,
+      "flakiness": "0/3 flaky (deterministic)",
+      "nop_reward": 0.0,
+      "nop_ledger_id": "#72:922c26c00cfe",
+      "oracle_reward": 1.0,
+      "oracle_ledger_id": "#73:d2c8fa9929d8",
+      "ref_before_passed": false,
+      "ref_after_passed": true,
+      "ref_validation_status": "PASSED",
+      "mutation_status": "PASSED",
+      "quality_status": "PASSED",
+      "harbor_packaging_status": "PASSED",
+      "nop_status": "PASSED",
+      "oracle_status": "PASSED",
+      "stage_statuses": {
+        "task_generation": "PASSED",
+        "test_generation": "PASSED",
+        "reference_solution_validation": "PASSED",
+        "mutation_testing": "PASSED",
+        "quality_checking": "PASSED",
+        "harbor_packaging": "PASSED",
+        "harbor_nop": "PASSED",
+        "harbor_oracle": "PASSED"
+      },
+      "errors": []
+    },
+    {
+      "task_id": "task_4",
+      "feature_id": "cand-ev-18",
+      "title": "Add composite parameter type converter for FishComplete in src/click/shell_completion.py",
+      "provenance": [
+        "asym-method-FishComplete-479"
+      ],
+      "category": "type_conversion",
+      "modules": [
+        "src/click/shell_completion.py",
+        "src/click/_textwrap.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": 1.0,
+      "flakiness": "0/3 flaky (deterministic)",
+      "nop_reward": 0.0,
+      "nop_ledger_id": "#74:c91a392958a8",
+      "oracle_reward": 1.0,
+      "oracle_ledger_id": "#75:67792f86c833",
+      "ref_before_passed": false,
+      "ref_after_passed": true,
+      "ref_validation_status": "PASSED",
+      "mutation_status": "PASSED",
+      "quality_status": "PASSED",
+      "harbor_packaging_status": "PASSED",
+      "nop_status": "PASSED",
+      "oracle_status": "PASSED",
+      "stage_statuses": {
+        "task_generation": "PASSED",
+        "test_generation": "PASSED",
+        "reference_solution_validation": "PASSED",
+        "mutation_testing": "PASSED",
+        "quality_checking": "PASSED",
+        "harbor_packaging": "PASSED",
+        "harbor_nop": "PASSED",
+        "harbor_oracle": "PASSED"
+      },
+      "errors": []
+    },
+    {
+      "task_id": "task_5",
+      "feature_id": "cand-ev-8",
+      "title": "Add alias command resolution for FuncParamType in src/click/types.py",
+      "provenance": [
+        "asym-method-FuncParamType-264"
+      ],
+      "category": "cli_parsing",
+      "modules": [
+        "src/click/types.py",
+        "examples/complex/complex/commands/cmd_status.py"
+      ],
+      "requirement_count": 3,
+      "test_count": 4,
+      "kill_rate": 1.0,
+      "flakiness": "0/3 flaky (deterministic)",
+      "nop_reward": 0.0,
+      "nop_ledger_id": "#76:94cdce961f0b",
+      "oracle_reward": 1.0,
+      "oracle_ledger_id": "#77:d1696727fe43",
+      "ref_before_passed": false,
+      "ref_after_passed": true,
+      "ref_validation_status": "PASSED",
+      "mutation_status": "PASSED",
+      "quality_status": "PASSED",
+      "harbor_packaging_status": "PASSED",
+      "nop_status": "PASSED",
+      "oracle_status": "PASSED",
+      "stage_statuses": {
+        "task_generation": "PASSED",
+        "test_generation": "PASSED",
+        "reference_solution_validation": "PASSED",
+        "mutation_testing": "PASSED",
+        "quality_checking": "PASSED",
+        "harbor_packaging": "PASSED",
+        "harbor_nop": "PASSED",
+        "harbor_oracle": "PASSED"
+      },
+      "errors": []
+    }
+  ],
+  "raw_harbor_runs": [
+    {
+      "task_id": "task_1",
+      "nop": {
+        "reward": 0.0,
+        "ledger_id": "#78:0238daae6468",
+        "log_path": "validation_results\\harbor_task_1_nop.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      },
+      "oracle": {
+        "reward": 1.0,
+        "ledger_id": "#79:ec982d5c95e6",
+        "log_path": "validation_results\\harbor_task_1_oracle.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      }
+    },
+    {
+      "task_id": "task_2",
+      "nop": {
+        "reward": 0.0,
+        "ledger_id": "#80:243a8e56e7a2",
+        "log_path": "validation_results\\harbor_task_2_nop.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      },
+      "oracle": {
+        "reward": 1.0,
+        "ledger_id": "#81:890892ce2823",
+        "log_path": "validation_results\\harbor_task_2_oracle.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      }
+    },
+    {
+      "task_id": "task_3",
+      "nop": {
+        "reward": 0.0,
+        "ledger_id": "#72:922c26c00cfe",
+        "log_path": "validation_results\\harbor_task_3_nop.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      },
+      "oracle": {
+        "reward": 1.0,
+        "ledger_id": "#73:d2c8fa9929d8",
+        "log_path": "validation_results\\harbor_task_3_oracle.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      }
+    },
+    {
+      "task_id": "task_4",
+      "nop": {
+        "reward": 0.0,
+        "ledger_id": "#74:c91a392958a8",
+        "log_path": "validation_results\\harbor_task_4_nop.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      },
+      "oracle": {
+        "reward": 1.0,
+        "ledger_id": "#75:67792f86c833",
+        "log_path": "validation_results\\harbor_task_4_oracle.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      }
+    },
+    {
+      "task_id": "task_5",
+      "nop": {
+        "reward": 0.0,
+        "ledger_id": "#76:94cdce961f0b",
+        "log_path": "validation_results\\harbor_task_5_nop.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      },
+      "oracle": {
+        "reward": 1.0,
+        "ledger_id": "#77:d1696727fe43",
+        "log_path": "validation_results\\harbor_task_5_oracle.json",
+        "exit_code": 0,
+        "status": "PASSED",
+        "error": null
+      }
+    }
+  ]
+}

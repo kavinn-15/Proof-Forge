@@ -1,0 +1,22 @@
+1/1 Mean: 0.000 ---------------------------------------- 0:00:18 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 18s
+Results written to 
+validation_results\harbor_runs\task_3_nop\2026-12-05__15-54-51\result.json
+Inspect results by running `harbor view 
+validation_results\harbor_runs\task_3_nop`
+Share results by running `harbor upload 
+validation_results\harbor_runs\task_3_nop\2026-12-05__15-54-51`

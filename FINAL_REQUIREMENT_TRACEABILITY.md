@@ -1,0 +1,20 @@
+# ProofForge Final Requirement Traceability Matrix
+
+| Requirement / Phase | Implementation File(s) | Classification | Verification Evidence |
+| :--- | :--- | :--- | :--- |
+| **API Endpoint Auth (401 on unauthenticated)** | `server.py` | **IMPLEMENTED AND VERIFIED** | `tests/test_server_api.py` verifies `401` on `/api/dashboard`, `/api/pipeline/status`, `/api/tasks/<id>/zip`, `/api/reports/*`, `/api/verify-ledger`, `/api/pipeline/run` |
+| **Admin Bootstrap & No Default Password** | `src/auth_db.py`, `server.py`, `.env.example` | **IMPLEMENTED AND VERIFIED** | Hardcoded `proofforge` auto-seed removed; `bootstrap-admin` CLI & env bootstrap enforce 12-char complexity |
+| **Session, CSRF & Password Policy** | `src/auth_db.py`, `server.py`, `frontend/src/authSession.js` | **IMPLEMENTED AND VERIFIED** | HttpOnly/SameSite cookies, SQLite `user_sessions`, `X-CSRF-Token` 403 check, 12-char password policy tested |
+| **Multi-Login OAuth (Google, Microsoft, Apple)** | `src/oauth_providers.py`, `server.py`, `frontend/src/Login.jsx` | **IMPLEMENTED BUT NOT VERIFIED** (live); unit-tested with mocks | PKCE `S256`, `state`, `nonce`, JWKS verification implemented; `tests/test_server_api.py` passes with mocked token exchange; live provider credentials not configured |
+| **Email Registration + 6-Digit OTP + Recovery** | `src/auth_db.py`, `src/email_service.py`, `frontend/src/VerifyEmail.jsx`, `frontend/src/PasswordReset.jsx` | **IMPLEMENTED AND VERIFIED** (unit); SMTP delivery unconfigured | SHA-256 hashed 6-digit OTP (5-min TTL, 45s cooldown, 5 attempts), single-use reset tokens, session revocation |
+| **Repository Clone & AST Indexing** | `src/repository_manager.py`, `src/repository_analyzer.py` | **IMPLEMENTED AND VERIFIED** | `resolve_mro_classes` & `resolve_effective_methods` added; `tests/test_repository_manager.py`, `tests/test_repository_analyzer.py` pass |
+| **Gap Atlas (Inheritance-Aware)** | `src/gap_miner.py` | **IMPLEMENTED AND VERIFIED** | `tests/test_gap_miner.py` (2 passed, including inheritance non-asymmetry check) |
+| **Feature Discovery (15+ Candidates, 5 Selected)** | `src/feature_discovery.py` | **IMPLEMENTED AND VERIFIED** | `tests/test_feature_discovery.py` passes; `validation_results/discovery.json` populated |
+| **Spec Compiler & Task Generator** | `src/spec_compiler.py`, `src/task_generator.py` | **IMPLEMENTED AND VERIFIED** | `tests/test_spec_compiler.py`, `tests/test_config_and_task_generator.py` pass; `generated_tasks/task_1..task_5` populated |
+| **Solution & Test Generators** | `src/solution_generator.py`, `src/test_generator.py` | **IMPLEMENTED AND VERIFIED** (offline); live LLM requires `.env` key | `tests/test_solution_and_test_generator.py` passes |
+| **Mutation Testing & Quality Gates** | `src/mutation_checker.py`, `src/quality_checker.py` | **IMPLEMENTED AND VERIFIED** (unit); live Docker blocked | `tests/test_mutation_and_quality_checker.py` passes |
+| **Harbor 0.25.x Packaging & Docker Validation** | `src/harbor_builder.py`, `src/validation_engine.py` | **BLOCKED** (on this host) | `docker` and `harbor` CLI not installed on this Windows host; unit tests pass and prior `2026-12-05` run artifacts exist in `validation_results/` |
+| **Evidence Ledger & Run Manifest** | `src/ledger.py`, `ledger/ledger.jsonl`, `run_manifest.json` | **IMPLEMENTED AND VERIFIED** | `python main.py verify-ledger` -> `Ledger VALID: 84 entries verified (head=8dc0bbf67714...)` |
+| **Pipeline CLI (`run`, `--resume`, `--task`, `verify-ledger`)** | `main.py` | **IMPLEMENTED AND VERIFIED** | `tests/test_main_cli.py` passes |
+| **10-Section Dashboard + ChatGPT-Style Account Menu** | `frontend/src/`, `server.py` | **IMPLEMENTED AND VERIFIED** | `npm --prefix frontend run build` passes (44 modules, `670ms`); 11 nav views + account popup verified |
+| **Documentation & Cleanup** | `README.md`, `DEMO_SCRIPT.md`, `FINAL_AUDIT_REPORT.md`, `SECURITY_AUDIT.md`, `.gitignore` | **IMPLEMENTED AND VERIFIED** | Updated to match actual implementation and verified test outputs |

@@ -1,0 +1,18 @@
+{
+  "task_id": "task_4",
+  "package_dir": "generated_tasks\\task_4",
+  "structurally_valid": true,
+  "harbor_cli_status": "PASSED",
+  "missing_files": [],
+  "files_written": [
+    "task.toml",
+    "solution/solution.patch",
+    "solution/solve.sh",
+    "environment/Dockerfile",
+    "tests/test_cand_ev_18.py",
+    "tests/test.sh",
+    "fail_to_pass.json",
+    "pass_to_pass.json"
+  ],
+  "error": null
+}

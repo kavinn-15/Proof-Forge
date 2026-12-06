@@ -1,0 +1,23 @@
+[
+  {
+    "mutant_id": "cand-ev-1-mut-1",
+    "req_id": "R1",
+    "target_module": "src/click/exceptions.py",
+    "mutation_type": "return_none",
+    "description": "[R1] Return None instead of formatted/validated output."
+  },
+  {
+    "mutant_id": "cand-ev-1-mut-2",
+    "req_id": "R2",
+    "target_module": "examples/aliases/aliases.py",
+    "mutation_type": "wrong_exit_code",
+    "description": "[R2] Suppress validation error and exit 0 on invalid input."
+  },
+  {
+    "mutant_id": "cand-ev-1-mut-3",
+    "req_id": "R3",
+    "target_module": "src/click/exceptions.py",
+    "mutation_type": "drop_edge_case",
+    "description": "[R3] Skip edge-case guard for empty/default input."
+  }
+]

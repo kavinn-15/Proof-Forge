@@ -1,0 +1,43 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..7634dcd 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -609,6 +609,38 @@ class _NumberParamTypeBase(
+                 ctx,
+             )
+ 
++    def get_completion_metadata(self) -> dict[str, t.Any]:
++        meta: dict[str, t.Any] = {"type": self.name}
++        if hasattr(self, "min") or hasattr(self, "max"):
++            meta["min"] = getattr(self, "min", None)
++            meta["max"] = getattr(self, "max", None)
++        return meta
++
++    def shell_complete(
++        self, ctx: Context, param: Parameter, incomplete: str
++    ) -> list[CompletionItem]:
++        from .shell_completion import CompletionItem
++
++        cleaned = incomplete.strip()
++        if cleaned:
++            probe = cleaned.lstrip("+-")
++            if probe and not all(ch.isdigit() or ch == "." for ch in probe):
++                return []
++        meta = self.get_completion_metadata()
++        min_v = meta.get("min")
++        max_v = meta.get("max")
++        if min_v is not None and max_v is not None:
++            desc = f"{self.name} [{min_v}..{max_v}]"
++            candidates = [str(min_v), str(max_v)]
++        else:
++            desc = f"{self.name} value"
++            candidates = ["0", "1"]
++        return [
++            CompletionItem(val, help=desc)
++            for val in candidates
++            if not cleaned or val.startswith(cleaned)
++        ]
++
+ 
+ if t.TYPE_CHECKING:
+     # on Python 3.10 this will raise a TypeError

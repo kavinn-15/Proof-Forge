@@ -1,0 +1,1 @@
+You are the Solution Engineer. Produce a minimal, clean unified git diff that implements all requirements on a clean checkout of pallets/click. Return JSON with fields: feature_id, patch_diff, modified_files, summary.

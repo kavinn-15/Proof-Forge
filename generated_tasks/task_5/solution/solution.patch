@@ -1,0 +1,47 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..6005395 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -265,18 +265,39 @@ class FuncParamType(ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+     name: str
+     func: t.Callable[[_ValueT_contra], _ValueT_co]
+ 
+-    def __init__(self, func: t.Callable[[_ValueT_contra], _ValueT_co]) -> None:
++    def __init__(
++        self,
++        func: t.Callable[[_ValueT_contra], _ValueT_co],
++        aliases: cabc.Mapping[str, _ValueT_contra] | None = None,
++        normalize: bool = False,
++    ) -> None:
+         self.name = func.__name__
+         self.func = func
++        self.aliases: dict[str, _ValueT_contra] = (
++            {k.strip().lower() if normalize else k: v for k, v in aliases.items()}
++            if aliases is not None
++            else {}
++        )
++        self.normalize = normalize
+ 
+     def to_info_dict(self) -> FuncParamTypeInfoDict[_ValueT_contra, _ValueT_co]:
+-        return {"func": self.func, **super().to_info_dict()}
++        info = {"func": self.func, **super().to_info_dict()}
++        if self.aliases:
++            info["aliases"] = dict(self.aliases)  # type: ignore[typeddict-unknown-key]
++        return info
+ 
+     def convert(
+         self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None
+     ) -> _ValueT_co:
++        resolved = value
++        if isinstance(resolved, str):
++            key = resolved.strip().lower() if self.normalize else resolved
++            if self.normalize:
++                resolved = t.cast(_ValueT_contra, key)
++            if key in self.aliases:
++                resolved = self.aliases[key]
+         try:
+-            return self.func(value)
++            return self.func(resolved)
+         except ValueError as exc:
+             message = str(exc)
+ 

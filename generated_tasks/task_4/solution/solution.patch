@@ -1,0 +1,33 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..a998ead 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -512,6 +512,28 @@ class FishComplete(ShellComplete):
+ 
+         return f"{item.type},{item.value}"
+ 
++    def convert_composite_value(self, raw: str) -> dict[str, str]:
++        if not isinstance(raw, str) or not raw.strip():
++            raise ValueError("Composite parameter value must be a non-empty string.")
++        result: dict[str, str] = {}
++        for part in raw.split(","):
++            chunk = part.strip()
++            if not chunk or "=" not in chunk:
++                raise ValueError(f"Invalid composite entry {chunk!r}; expected key=value.")
++            key, val = chunk.split("=", 1)
++            key_clean = key.strip()
++            val_clean = val.strip()
++            if not key_clean:
++                raise ValueError(f"Empty key in composite entry {chunk!r}.")
++            result[key_clean] = val_clean
++        return result
++
++    def format_composite_completion(
++        self, pairs: cabc.Mapping[str, str], help: str | None = None
++    ) -> str:
++        encoded = ",".join(f"{k}={v}" for k, v in pairs.items())
++        return self.format_completion(CompletionItem(encoded, help=help))
++
+ 
+ class PowerShellComplete(ShellComplete):
+     """Shell completion for PowerShell (Windows PowerShell 5.1+ and pwsh 7+).

@@ -1,0 +1,5 @@
+[
+  "test_cand_ev_14.py::test_cand_ev_14_r1_argument_scoped_teardown",
+  "test_cand_ev_14.py::test_cand_ev_14_r2_invalid_teardown_and_missing_arg",
+  "test_cand_ev_14.py::test_cand_ev_14_r2_property"
+]
