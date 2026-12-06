@@ -259,6 +259,17 @@ def run_pipeline(args: argparse.Namespace) -> int:
         snap_raw = b_data["snapshot"]
         if snap_raw.get("repo_url", repo_url).rstrip("/") == repo_url.rstrip("/"):
             snapshot = RepoSnapshot(**snap_raw)
+            if not Path(snapshot.clone_dir).exists():
+                manager = RepositoryManager(repo_url=repo_url, clone_dir=args.clone_dir)
+                if not (Path(args.clone_dir) / ".git").exists():
+                    manager.clone_and_checkout(ref=snapshot.sha40 or snapshot.tag)
+                snapshot = RepoSnapshot(
+                    repo_url=snapshot.repo_url,
+                    clone_dir=str(args.clone_dir),
+                    tag=snapshot.tag,
+                    sha40=snapshot.sha40,
+                    checked_out_at=snapshot.checked_out_at,
+                )
             pipeline_stages["repository_preparation"] = "PASSED"
             pipeline_stages["baseline_testing"] = "PASSED" if b_data.get("baseline", b_data.get("result", {})).get("passed") else "FAILED"
         else:
