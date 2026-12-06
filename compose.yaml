@@ -1,0 +1,42 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: proofforge-backend
+    restart: unless-stopped
+    ports:
+      - "5001:5000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PROOFFORGE_HOST: "0.0.0.0"
+      PROOFFORGE_PORT: "5000"
+      FRONTEND_URL: "${FRONTEND_URL:-http://localhost:8080}"
+      BACKEND_URL: "${BACKEND_URL:-http://localhost:5001}"
+    volumes:
+      - proofforge_data:/app/data
+      - proofforge_repos:/app/repos
+      - ./generated_tasks:/app/generated_tasks
+      - ./validation_results:/app/validation_results
+      - ./ledger:/app/ledger
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./run_manifest.json:/app/run_manifest.json
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: proofforge-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  proofforge_data:
+  proofforge_repos:

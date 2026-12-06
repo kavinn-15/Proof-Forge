@@ -81,6 +81,7 @@ export default function Login({
     return err || null
   })
   const [needsVerifyEmail, setNeedsVerifyEmail] = useState(null)
+  const [infoMsg, setInfoMsg] = useState(null)
   const [successMsg, setSuccessMsg] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [oauthProviders, setOauthProviders] = useState({ google: true, microsoft: true, apple: true })
@@ -88,6 +89,7 @@ export default function Login({
   useEffect(() => {
     setMode(initialMode)
     setFieldErrors({})
+    setInfoMsg(null)
     setSuccessMsg(null)
     setNeedsVerifyEmail(null)
   }, [initialMode])
@@ -112,6 +114,7 @@ export default function Login({
     setMode(nextMode)
     setFieldErrors({})
     setGeneralError(null)
+    setInfoMsg(null)
     setSuccessMsg(null)
     setNeedsVerifyEmail(null)
     if (onNavigate) {
@@ -122,6 +125,12 @@ export default function Login({
   const startOAuth = (provider) => {
     const next = encodeURIComponent(nextPath || '/overview')
     window.location.assign(`/api/auth/oauth/${provider}/start?next=${next}`)
+  }
+
+  const handleComingSoon = (providerName) => {
+    setGeneralError(null)
+    setSuccessMsg(null)
+    setInfoMsg(`Sign in with ${providerName} is coming soon!`)
   }
 
   const validate = () => {
@@ -147,6 +156,7 @@ export default function Login({
   const handleSubmit = async (e) => {
     e.preventDefault()
     setGeneralError(null)
+    setInfoMsg(null)
     setSuccessMsg(null)
     setNeedsVerifyEmail(null)
     const errs = validate()
@@ -238,17 +248,20 @@ export default function Login({
                   <span>Continue with Google</span>
                   {!oauthProviders.google && <span className="pf-oauth-badge">Setup needed</span>}
                 </button>
-                <button type="button" className="pf-oauth-btn" onClick={() => startOAuth('microsoft')}>
+                <button type="button" className="pf-oauth-btn" onClick={() => handleComingSoon('Microsoft')}>
                   <MicrosoftLogo />
                   <span>Continue with Microsoft</span>
-                  {!oauthProviders.microsoft && <span className="pf-oauth-badge">Setup needed</span>}
                 </button>
-                <button type="button" className="pf-oauth-btn" onClick={() => startOAuth('apple')}>
+                <button type="button" className="pf-oauth-btn" onClick={() => handleComingSoon('Apple')}>
                   <AppleLogo />
                   <span>Continue with Apple</span>
-                  {!oauthProviders.apple && <span className="pf-oauth-badge">Setup needed</span>}
                 </button>
               </div>
+              {infoMsg && (
+                <div className="pf-alert info" role="status" style={{ marginTop: 12 }}>
+                  {infoMsg}
+                </div>
+              )}
               <div className="pf-or-divider">OR</div>
             </>
           )}

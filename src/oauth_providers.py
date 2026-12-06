@@ -47,15 +47,8 @@ def generate_pkce_pair() -> tuple[str, str]:
 def provider_status() -> dict[str, bool]:
     return {
         "google": bool(os.getenv("GOOGLE_CLIENT_ID", "").strip() and os.getenv("GOOGLE_CLIENT_SECRET", "").strip()),
-        "microsoft": bool(
-            os.getenv("MICROSOFT_CLIENT_ID", "").strip() and os.getenv("MICROSOFT_CLIENT_SECRET", "").strip()
-        ),
-        "apple": bool(
-            os.getenv("APPLE_CLIENT_ID", "").strip()
-            and os.getenv("APPLE_TEAM_ID", "").strip()
-            and os.getenv("APPLE_KEY_ID", "").strip()
-            and os.getenv("APPLE_PRIVATE_KEY", "").strip()
-        ),
+        "microsoft": False,
+        "apple": False,
     }
 
 
@@ -266,6 +259,12 @@ def exchange_code_for_identity(
             _, claims = _decode_jwt_unverified(token_data["id_token"])
             if claims.get("aud") != client_id:
                 raise ValueError("Invalid Microsoft id_token audience.")
+            iss = str(claims.get("iss") or "")
+            if tenant in ("common", "organizations", "consumers"):
+                if not (iss.startswith("https://login.microsoftonline.com/") and iss.endswith("/v2.0")):
+                    raise ValueError("Invalid Microsoft id_token issuer.")
+            elif iss != f"https://login.microsoftonline.com/{tenant}/v2.0":
+                raise ValueError("Invalid Microsoft id_token issuer.")
             if int(claims.get("exp", 0)) < int(time.time()):
                 raise ValueError("Microsoft id_token has expired.")
             if expected_nonce and claims.get("nonce") != expected_nonce:

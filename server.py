@@ -59,6 +59,8 @@ DEFAULT_ALLOWED_ORIGINS = [
     "http://127.0.0.1:5174",
     "http://localhost:4173",
     "http://127.0.0.1:4173",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
 ]
 _env_origins = os.getenv("PROOFFORGE_ALLOWED_ORIGINS", "").strip()
 ALLOWED_ORIGINS = (
@@ -253,6 +255,11 @@ def _build_gap_groups(gaps: list[dict[str, Any]] | None) -> list[dict[str, Any]]
         }
         for mod, ev in sorted(by_file.items(), key=lambda kv: len(kv[1]), reverse=True)
     ]
+
+
+@app.get("/api/health")
+def api_health() -> Response:
+    return jsonify({"status": "ok"})
 
 
 @app.get("/api/dashboard")
@@ -766,6 +773,10 @@ def api_auth_oauth_providers() -> Response:
 
 @app.get("/api/auth/oauth/<provider>/start")
 def api_auth_oauth_start(provider: str) -> Response:
+    if provider == "apple":
+        return redirect(f"{FRONTEND_URL}/login?oauth_error={quote('Sign in with Apple is coming soon!')}")
+    if provider == "microsoft":
+        return redirect(f"{FRONTEND_URL}/login?oauth_error={quote('Sign in with Microsoft is coming soon!')}")
     if provider not in SUPPORTED_PROVIDERS:
         return redirect(f"{FRONTEND_URL}/login?oauth_error={quote('Unsupported OAuth provider.')}")
 
@@ -1052,4 +1063,6 @@ if __name__ == "__main__":
         AUTH_STORE.ensure_seed_user(email, name, pw)
         print(f"Bootstrapped admin user: {email}")
         sys.exit(0)
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    host = os.getenv("PROOFFORGE_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    port = int(os.getenv("PROOFFORGE_PORT", "5000").strip() or "5000")
+    app.run(host=host, port=port, debug=False)

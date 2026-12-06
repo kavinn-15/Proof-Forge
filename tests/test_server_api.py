@@ -371,16 +371,10 @@ def test_otp_expiration_and_resend_cooldown(monkeypatch: pytest.MonkeyPatch) -> 
     assert "expired" in expired_res.get_json()["error"].lower()
 
 
-@pytest.mark.parametrize("provider", ["google", "microsoft", "apple"])
+@pytest.mark.parametrize("provider", ["google"])
 def test_oauth_start_and_callback_flow(provider: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GOOGLE_CLIENT_ID", "gid")
     monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "gsec")
-    monkeypatch.setenv("MICROSOFT_CLIENT_ID", "mid")
-    monkeypatch.setenv("MICROSOFT_CLIENT_SECRET", "msec")
-    monkeypatch.setenv("APPLE_CLIENT_ID", "aid")
-    monkeypatch.setenv("APPLE_TEAM_ID", "ateam")
-    monkeypatch.setenv("APPLE_KEY_ID", "akey")
-    monkeypatch.setenv("APPLE_PRIVATE_KEY", "apriv")
 
     monkeypatch.setattr(
         server,
@@ -395,8 +389,13 @@ def test_oauth_start_and_callback_flow(provider: str, monkeypatch: pytest.Monkey
     )
 
     client = server.app.test_client()
+    providers_res = client.get("/api/auth/oauth/providers")
+    assert providers_res.status_code == 200
+    assert providers_res.get_json()["providers"][provider] is True
+
     start = client.get(f"/api/auth/oauth/{provider}/start?next=/overview")
     assert start.status_code == 302
+    assert start.headers["Location"].startswith("https://accounts.google.com/o/oauth2/v2/auth?")
 
     with client.session_transaction() as sess:
         state = sess["oauth_state"]["state"]
@@ -408,6 +407,22 @@ def test_oauth_start_and_callback_flow(provider: str, monkeypatch: pytest.Monkey
     me = client.get("/api/auth/me").get_json()
     assert me["authenticated"] is True
     assert me["user"]["email"] == f"{provider}.user@example.com"
+
+
+@pytest.mark.parametrize("provider", ["apple", "microsoft"])
+def test_coming_soon_oauth_providers_without_credentials(provider: str) -> None:
+    client = server.app.test_client()
+    providers_res = client.get("/api/auth/oauth/providers")
+    assert providers_res.status_code == 200
+    assert providers_res.get_json()["providers"][provider] is False
+
+    start = client.get(f"/api/auth/oauth/{provider}/start?next=/overview")
+    assert start.status_code == 302
+    loc = start.headers["Location"]
+    assert "appleid.apple.com" not in loc
+    assert "login.microsoftonline.com" not in loc
+    assert "/login?oauth_error=" in loc
+    assert "coming%20soon" in loc.lower()
 
 
 def test_login_remember_me_sets_session_permanence() -> None:
